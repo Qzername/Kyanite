@@ -3,7 +3,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="using:Kyanite.Controls"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:icons="clr-namespace:PleasantUI;assembly=PleasantUI.MaterialIcons"
              xmlns:viewLocators="using:Kyanite.ViewLocators"
              xmlns:vm="using:Kyanite.ViewModels.Main"
              d:DesignHeight="450"
@@ -23,9 +22,7 @@
 						        CornerRadius="10"
 						        Command="{Binding ManuallySynchronizeDatabaseCommand}">
 							<StackPanel Orientation="Horizontal" Spacing="6">
-								<PathIcon Width="14"
-								          Height="14"
-								          Data="{x:Static icons:MaterialIcons.Sync}" />
+								<LucideIcon Kind="CloudSync" Size="14" />
 								<TextBlock IsVisible="{Binding IsPaneOpen}" Text="Sync" />
 							</StackPanel>
 						</Button>
@@ -34,9 +31,7 @@
 						        CornerRadius="10"
 						        Command="{Binding CreateModuleCommand}">
 							<StackPanel Orientation="Horizontal" Spacing="6">
-								<PathIcon Width="14"
-								          Height="14"
-								          Data="{x:Static icons:MaterialIcons.PenPlus}" />
+								<LucideIcon Kind="Pen" Size="14" />
 								<TextBlock IsVisible="{Binding IsPaneOpen}" Text="Create" />
 							</StackPanel>
 						</Button>
@@ -45,9 +40,7 @@
 						        CornerRadius="10"
 						        Command="{Binding OpenSettingsCommand}">
 							<StackPanel Orientation="Horizontal" Spacing="6">
-								<PathIcon Width="14"
-								          Height="14"
-								          Data="{x:Static icons:MaterialIcons.Cog}" />
+								<LucideIcon Kind="Settings" Size="14" />
 								<TextBlock IsVisible="{Binding IsPaneOpen}" Text="Settings" />
 							</StackPanel>
 						</Button>
@@ -59,9 +52,7 @@
 					        DockPanel.Dock="Top"
 					        Command="{Binding TogglePaneCommand}">
 						<StackPanel Orientation="Horizontal" Spacing="6">
-							<PathIcon Width="14"
-							          Height="14"
-							          Data="{x:Static icons:MaterialIcons.Menu}" />
+							<LucideIcon Kind="Menu" Size="14" />
 							<TextBlock IsVisible="{Binding IsPaneOpen}" Text="Menu" />
 						</StackPanel>
 					</Button>

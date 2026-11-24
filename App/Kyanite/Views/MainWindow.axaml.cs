@@ -1,14 +1,11 @@
-using System;
-using PleasantUI.Controls;
+using Avalonia.Controls;
 
 namespace Kyanite.Views;
 
-public partial class MainWindow : PleasantWindow
+public partial class MainWindow : Window
 {
 	public MainWindow()
 	{
 		InitializeComponent();
-		if (!OperatingSystem.IsWindows())
-			EnableBlur = false;
 	}
 }
