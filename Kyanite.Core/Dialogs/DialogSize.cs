@@ -29,12 +29,12 @@ public sealed record DialogSize
 		double maxWidth = 720,
 		double maxHeight = 600)
 		=> new()
-	{
-		WidthRatio = Math.Clamp(widthRatio, 0.1, 1.0),
-		HeightRatio = Math.Clamp(heightRatio, 0.1, 1.0),
-		MinWidth = minWidth,
-		MinHeight = minHeight,
-		MaxWidth = maxWidth,
-		MaxHeight = maxHeight
-	};
+		{
+			WidthRatio = Math.Clamp(widthRatio, 0.1, 1.0),
+			HeightRatio = Math.Clamp(heightRatio, 0.1, 1.0),
+			MinWidth = minWidth,
+			MinHeight = minHeight,
+			MaxWidth = maxWidth,
+			MaxHeight = maxHeight
+		};
 }
