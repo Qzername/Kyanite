@@ -18,19 +18,17 @@ public class FilesModuleRepository : IModuleRepository
 	{
 		var moduleWithId = module with { Id = Guid.NewGuid() };
 
-		var filename = LookupTable.AddUniqueSuffix(LookupTable.SanitizeFileName(moduleWithId.Name));
-		filename += (module.Type == "Note") ? ".md" : ".json";
+		var relativePath = LookupTable.AddUniqueSuffix(LookupTable.SanitizeFileName(moduleWithId.Name));
+		relativePath += (module.Type == "Note") ? ".md" : ".json";
 
-		var path = Path.Combine(_databaseDirPath, filename); // TODO: PATHS SHOULD BE RELATIVE TO THE DB DIR, NOT ABSOLUTE
-
-		File.Create(path).Dispose();
+		File.Create(relativePath).Dispose();
 
 		_lookupTable.AddModule(new LookupTableModule
 		{
 			Id = moduleWithId.Id,
 			Name = moduleWithId.Name,
 			Type = moduleWithId.Type,
-			Path = path
+			Path = relativePath
 		});
 
 		return moduleWithId;
@@ -63,15 +61,32 @@ public class FilesModuleRepository : IModuleRepository
 
 	public async Task<ModuleInformation> UpdateAsync(ModuleInformation module)
 	{
-		_lookupTable.UpdateModule(module);
+		var lookupTableModule = _lookupTable.GetById(module.Id);
+
+		var relativePath = Path.Combine(_databaseDirPath, lookupTableModule.Path);
+
+		var newRelativePath = LookupTable.AddUniqueSuffix(LookupTable.SanitizeFileName(module.Name));
+		newRelativePath += (module.Type == "Note") ? ".md" : ".json";
+
+		_lookupTable.UpdateModule(new LookupTableModule
+		{
+			Id = module.Id,
+			Name = module.Name,
+			Type = module.Type,
+			Path = newRelativePath
+		});
+
+		File.Move(relativePath, newRelativePath);
 
 		return module;
 	}
 
 	public async Task DeleteAsync(Guid id)
 	{
-		var path = _lookupTable.GetById(id).Path;
+		var relativePath = _lookupTable.GetById(id).Path;
 		_lookupTable.RemoveModule(id);
+
+		var path = Path.Combine(_databaseDirPath, relativePath);
 
 		File.Delete(path);
 	}

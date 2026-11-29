@@ -39,6 +39,4 @@ public class FilesDatabaseStack : DatabaseStack
 
 	public override DatabaseInitializationViewModelBase CreateInitializationViewModel()
 		=> new FilesInitializationViewModel();
-
 }
-

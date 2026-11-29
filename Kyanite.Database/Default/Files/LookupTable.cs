@@ -7,7 +7,12 @@ public class LookupTable
 	string LookupTablePath;
 	string DatabaseDirPath;
 
-	public List<LookupTableModule> Modules { get; }
+	static readonly JsonSerializerOptions JsonOptions = new()
+	{
+		PropertyNameCaseInsensitive = true
+	};
+
+	public List<LookupTableModule> Modules { get; private set; }
 
 	public LookupTable(string lookupTablePath, string databaseDirPath)
 	{
@@ -16,7 +21,7 @@ public class LookupTable
 
 		if (!File.Exists(LookupTablePath))
 		{
-			Modules = CreateLookupFile();
+			CreateLookupFile();
 
 			return;
 		}
@@ -24,7 +29,7 @@ public class LookupTable
 		// TODO: should handle a case when a new file is added
 		// check if every module is in the lookup-table, if not add, then write to Modules
 
-		Modules = LoadFromLookupFile();
+		LoadFromLookupFile();
 	}
 
 	public static string SanitizeFileName(string input)
@@ -48,7 +53,7 @@ public class LookupTable
 	{
 		Modules.Add(lookupTableModule);
 
-		File.WriteAllText(LookupTablePath, JsonSerializer.Serialize(this));
+		Save();
 	}
 
 	public LookupTableModule GetById(Guid id)
@@ -56,39 +61,37 @@ public class LookupTable
 		return Modules.First(module => module.Id == id); // TODO: handle better instead of throwing when it's not found
 	}
 
-	public void UpdateModule(ModuleInformation moduleInformation) {
-		var module = GetById(moduleInformation.Id);
+	public void UpdateModule(LookupTableModule lookupTableModule)
+	{
+		var module = GetById(lookupTableModule.Id);
 
-		module.Name = moduleInformation.Name;
-		module.Type = moduleInformation.Type;
+		module.Name = lookupTableModule.Name;
+		module.Type = lookupTableModule.Type;
+		module.Path = lookupTableModule.Path;
 
-		File.WriteAllText(LookupTablePath, JsonSerializer.Serialize(this));
+		Save();
 	}
 
-	public void RemoveModule(Guid id){
+	public void RemoveModule(Guid id)
+	{
 		Modules.Remove(GetById(id));
 
 		File.WriteAllText(LookupTablePath, JsonSerializer.Serialize(this));
 	}
 
-	List<LookupTableModule> CreateLookupFile()
+	void CreateLookupFile()
 	{
-		var modules = GetAllModulesNoLookup(DatabaseDirPath);
+		Modules = GetAllModulesNoLookup(DatabaseDirPath);
 
-		var lookupTable = new { modules };
-
-		File.WriteAllText(LookupTablePath, JsonSerializer.Serialize(lookupTable));
-
-		return modules;
+		Save();
 	}
 
-	List<LookupTableModule> LoadFromLookupFile()
+	void LoadFromLookupFile()
 	{
 		var json = File.ReadAllText(LookupTablePath);
+		var data = JsonSerializer.Deserialize<LookupTableFile>(json, JsonOptions);
 
-		var lookupTable = JsonSerializer.Deserialize<LookupTable>(json);
-
-		return lookupTable?.Modules ?? [];
+		Modules = data?.Modules ?? [];
 	}
 
 	List<LookupTableModule> GetAllModulesNoLookup(string databaseDirPath)
@@ -121,10 +124,21 @@ public class LookupTable
 				Id = Guid.NewGuid(),
 				Name = Path.GetFileNameWithoutExtension(file),
 				Type = type,
-				Path = file
+				Path = Path.GetFileName(file)
 			});
 		}
 
 		return modules;
+	}
+
+	private sealed class LookupTableFile
+	{
+		public List<LookupTableModule> Modules { get; set; } = [];
+	}
+
+	void Save()
+	{
+		var data = new LookupTableFile { Modules = Modules };
+		File.WriteAllText(LookupTablePath, JsonSerializer.Serialize(data));
 	}
 }

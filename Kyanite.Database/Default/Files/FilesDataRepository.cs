@@ -8,21 +8,22 @@ public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable
 
 	LookupTable _lookupTable = lookupTable;
 
-	public async Task<DataInformation> AddAsync(DataInformation data, Guid moduleId) // NOTE: Implementing a writer might be better in the future
+	public async Task<DataInformation> AddAsync(DataInformation data, Guid moduleId)
 	{
 		var module = _lookupTable.GetById(moduleId);
+		var path = Path.Combine(_databaseDirPath, module.Path);
 
 		if (module.Type == "Note")
 		{
-			await File.WriteAllTextAsync(module.Path, JsonSerializer.Deserialize<string>(data.Value) ?? "");
+			await File.WriteAllTextAsync(path, JsonSerializer.Deserialize<string>(data.Value) ?? "");
 		}
 
 		// TODO: settings in todo files should be null if not overriden
 
-		var values = ReadJson(module.Path);
+		var values = ReadJson(path);
 		values["type"] = JsonSerializer.SerializeToElement(module.Type);
 		values[GetKey(data.Id)] = JsonElement.Parse(data.Value);
-		await File.WriteAllTextAsync(module.Path, JsonSerializer.Serialize(values));
+		await File.WriteAllTextAsync(path, JsonSerializer.Serialize(values));
 
 		return data;
 	}
@@ -30,14 +31,15 @@ public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable
 	public Task<IEnumerable<DataInformation>> GetAllAsync(Guid moduleId)
 	{
 		var module = _lookupTable.GetById(moduleId);
+		var path = Path.Combine(_databaseDirPath, module.Path);
 
 		if (module.Type == "Note")
 			return Task.FromResult<IEnumerable<DataInformation>>(
 			[
-				new DataInformation { Id = "_text", Type = "", Value = File.ReadAllText(module.Path) }
+				new DataInformation { Id = "_text", Type = "", Value = File.ReadAllText(path) }
 			]);
 
-		IEnumerable<DataInformation> data = ReadJson(module.Path)
+		IEnumerable<DataInformation> data = ReadJson(path)
 			.Where(pair => pair.Key != "type")
 			.Select(pair => new DataInformation
 			{
@@ -52,16 +54,17 @@ public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable
 	public async Task<DataInformation> GetSingleAsync(string dataId, Guid moduleId)
 	{
 		var module = _lookupTable.GetById(moduleId);
+		var path = Path.Combine(_databaseDirPath, module.Path);
 
 		if (module.Type == "Note")
 		{
 			if (dataId != "_text")
 				throw new KeyNotFoundException($"Data '{dataId}' was not found for module '{moduleId}'.");
 
-			return new DataInformation { Id = "_text", Type = "", Value = File.ReadAllText(module.Path) };
+			return new DataInformation { Id = "_text", Type = "", Value = File.ReadAllText(path) };
 		}
 
-		var values = ReadJson(module.Path);
+		var values = ReadJson(path);
 		var key = GetKey(dataId);
 
 		if (!values.TryGetValue(key, out var value))
@@ -73,17 +76,18 @@ public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable
 	public async Task<DataInformation> UpdateAsync(DataInformation data, Guid moduleId)
 	{
 		var module = _lookupTable.GetById(moduleId);
+		var path = Path.Combine(_databaseDirPath, module.Path);
 
 		if (module.Type == "Note")
 		{
-			await File.WriteAllTextAsync(module.Path, JsonSerializer.Deserialize<string>(data.Value) ?? "");
+			await File.WriteAllTextAsync(path, JsonSerializer.Deserialize<string>(data.Value) ?? "");
 			return data;
 		}
 
-		var values = ReadJson(module.Path);
+		var values = ReadJson(path);
 		values["type"] = JsonSerializer.SerializeToElement(module.Type);
 		values[GetKey(data.Id)] = JsonElement.Parse(data.Value);
-		await File.WriteAllTextAsync(module.Path, JsonSerializer.Serialize(values));
+		await File.WriteAllTextAsync(path, JsonSerializer.Serialize(values));
 
 		return data;
 	}
@@ -91,17 +95,18 @@ public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable
 	public async Task DeleteAsync(string dataId, Guid moduleId)
 	{
 		var module = _lookupTable.GetById(moduleId);
+		var path = Path.Combine(_databaseDirPath, module.Path);
 
 		if (module.Type == "Note")
 		{
-			await File.WriteAllTextAsync(module.Path, "");
+			await File.WriteAllTextAsync(path, "");
 			return;
 		}
 
-		var values = ReadJson(module.Path);
+		var values = ReadJson(path);
 
 		if (values.Remove(GetKey(dataId)))
-			await File.WriteAllTextAsync(module.Path, JsonSerializer.Serialize(values));
+			await File.WriteAllTextAsync(path, JsonSerializer.Serialize(values));
 	}
 
 	static Dictionary<string, JsonElement> ReadJson(string modulePath)
