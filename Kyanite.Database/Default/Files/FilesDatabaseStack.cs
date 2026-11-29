@@ -1,5 +1,4 @@
 using static Kyanite.Core.KyanitePaths;
-using System.Text.Json;
 
 namespace Kyanite.Database.Default.Files;
 
@@ -7,21 +6,23 @@ public class FilesDatabaseStack : DatabaseStack
 {
 	string DatabaseDirPath { get; }
 
+	LookupTable _lookupTable;
+
 	public FilesDatabaseStack() : this(Path.Combine(KyaniteDataDir, "modules")) { }
 
-	private FilesDatabaseStack(string databaseDirPath) : base(new FilesModuleRepository(databaseDirPath), new FilesDataRepository(databaseDirPath))
+	private FilesDatabaseStack(string databaseDirPath)
+		: this(
+				databaseDirPath,
+				new LookupTable(Path.Combine(KyaniteDataDir, "lookup-table.json"), databaseDirPath))
+	{ }
+
+	private FilesDatabaseStack(string databaseDirPath, LookupTable lookupTable)
+		: base(
+				new FilesModuleRepository(databaseDirPath, lookupTable),
+				new FilesDataRepository(databaseDirPath, lookupTable))
 	{
 		DatabaseDirPath = databaseDirPath;
-
-		var lookupTablePath = Path.Combine(KyaniteDataDir, "lookup-table.json");
-
-		if (!File.Exists(lookupTablePath))
-		{
-			CreateLookupTable(lookupTablePath, databaseDirPath);
-		}
-		// TODO: should handle a case when a new file is added
-		// check if every module is in the lookup-table, if not add
-		else { }
+		_lookupTable = lookupTable;
 	}
 
 	public override string FriendlyName => "Files";
@@ -39,51 +40,5 @@ public class FilesDatabaseStack : DatabaseStack
 	public override DatabaseInitializationViewModelBase CreateInitializationViewModel()
 		=> new FilesInitializationViewModel();
 
-	// TODO: public static function to sanitize path
-
-	void CreateLookupTable(string lookupTablePath, string databaseDirPath)
-	{
-		var modules = GetAllModulesNoLookup(databaseDirPath);
-
-		var lookupTable = new { modules };
-
-		File.WriteAllText(lookupTablePath, JsonSerializer.Serialize(lookupTable));
-	}
-
-	List<LookupTableModule> GetAllModulesNoLookup(string databaseDirPath)
-	{
-		var files = Directory.GetFiles(databaseDirPath);
-
-		var modules = new List<LookupTableModule>();
-
-		foreach (var file in files)
-		{
-			string? type = null;
-
-			if (Path.GetFileName(file).EndsWith(".md"))
-			{
-				type = "Note";
-			}
-			else if (Path.GetFileName(file).EndsWith(".json"))
-			{
-				string json = File.ReadAllText(file);
-
-				using JsonDocument doc = JsonDocument.Parse(json);
-				type = doc.RootElement.GetProperty("type").GetString();
-			}
-
-			if (type == null)
-				continue;
-
-			modules.Add(new LookupTableModule
-			{
-				Id = new Guid(),
-				Name = Path.GetFileNameWithoutExtension(file),
-				Type = type,
-				Path = file
-			});
-		}
-
-		return modules;
-	}
 }
+

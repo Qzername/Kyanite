@@ -1,119 +1,121 @@
+using System.Text.Json;
+
 namespace Kyanite.Database.Default.Files;
 
-public class FilesDataRepository(string databaseDirPath) : IDataRepository
+public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable) : IDataRepository
 {
 	readonly string _databaseDirPath = databaseDirPath;
 
+	LookupTable _lookupTable = lookupTable;
+
 	public async Task<DataInformation> AddAsync(DataInformation data, Guid moduleId) // NOTE: Implementing a writer might be better in the future
 	{
-		// TODO: this works differently for different modules, cuz this adds "new attributes", like id = _text for the text in Note module, and _settings for specific settings in todo module
-		// figure out how to handle that, Note modules should only contain the value of id = _text
-		// in json modules the underscore should be stripped and the value of id is equal to the option name in json, example: _settings becomes "settings": null
+		var module = _lookupTable.GetById(moduleId);
 
-		// File.AppendAllText(Path.Combine(_databaseDirPath, $"{moduleId}.md"), $"""
-		// 			id: {data.Id} | type: {data.Type} | value: {data.Value}
-		// 			""");
+		if (module.Type == "Note")
+		{
+			await File.WriteAllTextAsync(module.Path, JsonSerializer.Deserialize<string>(data.Value) ?? "");
+		}
+
+		// TODO: settings in todo files should be null if not overriden
+
+		var values = ReadJson(module.Path);
+		values["type"] = JsonSerializer.SerializeToElement(module.Type);
+		values[GetKey(data.Id)] = JsonElement.Parse(data.Value);
+		await File.WriteAllTextAsync(module.Path, JsonSerializer.Serialize(values));
 
 		return data;
 	}
 
-	public async Task<IEnumerable<DataInformation>> GetAllAsync(Guid moduleId)
+	public Task<IEnumerable<DataInformation>> GetAllAsync(Guid moduleId)
 	{
-		// TODO: if type == Note returns an array with: id = _text, type = string, value = file contents
-		// else checks the json for options
+		var module = _lookupTable.GetById(moduleId);
 
-		// var lines = File.ReadAllLines(Path.Combine(_databaseDirPath, $"{moduleId}.md")).Skip(4).ToArray();
-		//
-		var data = new List<DataInformation>();
-		//
-		// foreach (var line in lines)
-		// {
-		// 	if (line.TrimStart().StartsWith("id:"))
-		// 	{
-		// 		var lineSplit = line.Split(": ");
-		//
-		// 		data.Add(new DataInformation
-		// 		{
-		// 			Id = lineSplit[1].Split(" | ")[0],
-		// 			Type = lineSplit[2].Split(" | ")[0],
-		// 			Value = lineSplit[3].Split(" | ")[0],
-		// 		});
-		// 	}
-		// }
+		if (module.Type == "Note")
+			return Task.FromResult<IEnumerable<DataInformation>>(
+			[
+				new DataInformation { Id = "_text", Type = "", Value = File.ReadAllText(module.Path) }
+			]);
 
-		return data;
+		IEnumerable<DataInformation> data = ReadJson(module.Path)
+			.Where(pair => pair.Key != "type")
+			.Select(pair => new DataInformation
+			{
+				Id = $"_{pair.Key}",
+				Type = "",
+				Value = pair.Value.GetRawText()
+			});
+
+		return Task.FromResult(data);
 	}
 
 	public async Task<DataInformation> GetSingleAsync(string dataId, Guid moduleId)
 	{
-		// TODO: same as above, just for the specific dataId
+		var module = _lookupTable.GetById(moduleId);
 
-		// var lines = File.ReadAllLines(Path.Combine(_databaseDirPath, $"{moduleId}.md")).Skip(4).ToArray();
+		if (module.Type == "Note")
+		{
+			if (dataId != "_text")
+				throw new KeyNotFoundException($"Data '{dataId}' was not found for module '{moduleId}'.");
 
-		var module = new DataInformation();
+			return new DataInformation { Id = "_text", Type = "", Value = File.ReadAllText(module.Path) };
+		}
 
-		// foreach (var line in lines)
-		// {
-		// 	if (line.TrimStart().StartsWith($"id: {dataId}"))
-		// 	{
-		// 		var lineSplit = line.Split(": ");
-		//
-		// 		module.Id = lineSplit[1].Split(" | ")[0];
-		// 		module.Type = lineSplit[2].Split(" | ")[0];
-		// 		module.Value = lineSplit[3].Split(" | ")[0];
-		// 	}
-		// }
+		var values = ReadJson(module.Path);
+		var key = GetKey(dataId);
 
-		return module;
+		if (!values.TryGetValue(key, out var value))
+			throw new KeyNotFoundException($"Data '{dataId}' was not found for module '{moduleId}'.");
+
+		return new DataInformation { Id = $"_{key}", Type = "", Value = value.GetRawText() };
 	}
 
 	public async Task<DataInformation> UpdateAsync(DataInformation data, Guid moduleId)
 	{
-		// TODO: for notes, override the file with data.Value, else check for id in json and update that
+		var module = _lookupTable.GetById(moduleId);
 
-		var filePath = Path.Combine(_databaseDirPath, $"{moduleId}.md");
-		var lines = File.ReadAllLines(filePath).ToList();
-
-		var lineNumber = 0;
-
-		foreach (var line in lines)
+		if (module.Type == "Note")
 		{
-			if (line.TrimStart().StartsWith($"id: {data.Id}"))
-			{
-				break;
-			}
-
-			lineNumber++;
+			await File.WriteAllTextAsync(module.Path, JsonSerializer.Deserialize<string>(data.Value) ?? "");
+			return data;
 		}
 
-		lines[lineNumber] = $"id: {data.Id} | type: {data.Type} | value: {data.Value}";
-
-		await File.WriteAllLinesAsync(filePath, lines);
+		var values = ReadJson(module.Path);
+		values["type"] = JsonSerializer.SerializeToElement(module.Type);
+		values[GetKey(data.Id)] = JsonElement.Parse(data.Value);
+		await File.WriteAllTextAsync(module.Path, JsonSerializer.Serialize(values));
 
 		return data;
 	}
 
 	public async Task DeleteAsync(string dataId, Guid moduleId)
 	{
-		// TODO: Just like above but delete instead of replace
+		var module = _lookupTable.GetById(moduleId);
 
-		var filePath = Path.Combine(_databaseDirPath, $"{moduleId}.md");
-		var lines = File.ReadAllLines(filePath).ToList();
-
-		var lineNumber = 0;
-
-		foreach (var line in lines)
+		if (module.Type == "Note")
 		{
-			if (line.TrimStart().StartsWith($"id: {dataId}"))
-			{
-				break;
-			}
-
-			lineNumber++;
+			await File.WriteAllTextAsync(module.Path, "");
+			return;
 		}
 
-		lines.RemoveAt(lineNumber);
+		var values = ReadJson(module.Path);
 
-		await File.WriteAllLinesAsync(filePath, lines);
+		if (values.Remove(GetKey(dataId)))
+			await File.WriteAllTextAsync(module.Path, JsonSerializer.Serialize(values));
 	}
+
+	static Dictionary<string, JsonElement> ReadJson(string modulePath)
+	{
+		if (!File.Exists(modulePath))
+			return [];
+
+		var contents = File.ReadAllText(modulePath);
+
+		if (string.IsNullOrWhiteSpace(contents))
+			return [];
+
+		return JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(contents) ?? [];
+	}
+
+	static string GetKey(string dataId) => dataId.TrimStart('_');
 }
