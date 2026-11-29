@@ -1,0 +1,42 @@
+using static Kyanite.Core.KyanitePaths;
+
+namespace Kyanite.Database.Default.Files;
+
+public class FilesDatabaseStack : DatabaseStack
+{
+	string DatabaseDirPath { get; }
+
+	LookupTable _lookupTable;
+
+	public FilesDatabaseStack() : this(Path.Combine(KyaniteDataDir, "modules")) { }
+
+	private FilesDatabaseStack(string databaseDirPath)
+		: this(
+				databaseDirPath,
+				new LookupTable(Path.Combine(KyaniteDataDir, "lookup-table.json"), databaseDirPath))
+	{ }
+
+	private FilesDatabaseStack(string databaseDirPath, LookupTable lookupTable)
+		: base(
+				new FilesModuleRepository(databaseDirPath, lookupTable),
+				new FilesDataRepository(databaseDirPath, lookupTable))
+	{
+		DatabaseDirPath = databaseDirPath;
+		_lookupTable = lookupTable;
+	}
+
+	public override string FriendlyName => "Files";
+
+	public override async Task<bool> Prepare(Dictionary<string, string> data)
+	{
+		return true;
+	}
+
+	public override async void OnRemoved()
+	{
+		Directory.Delete(DatabaseDirPath);
+	}
+
+	public override DatabaseInitializationViewModelBase CreateInitializationViewModel()
+		=> new FilesInitializationViewModel();
+}
