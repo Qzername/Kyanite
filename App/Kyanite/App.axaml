@@ -5,8 +5,17 @@
              RequestedThemeVariant="Dark"
              x:CompileBindings="False">
 
+	<Application.Resources>
+		<ResourceDictionary>
+			<ResourceDictionary.MergedDictionaries>
+				<ResourceInclude Source="/Themes/Tokens.axaml" />
+			</ResourceDictionary.MergedDictionaries>
+		</ResourceDictionary>
+	</Application.Resources>
+
 	<Application.Styles>
 		<FluentTheme />
+		<StyleInclude Source="/Themes/Controls.axaml" />
 	</Application.Styles>
 
 	<Application.DataTemplates>

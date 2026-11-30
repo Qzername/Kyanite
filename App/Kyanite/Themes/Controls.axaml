@@ -1,0 +1,299 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+	<Styles.Resources>
+		<!--  textbox colors and template  -->
+		<ControlTheme x:Key="{x:Type TextBox}" TargetType="TextBox">
+			<Setter Property="FontFamily" Value="{DynamicResource FontSans}" />
+			<Setter Property="FontSize" Value="14" />
+			<Setter Property="Height" Value="{DynamicResource ControlHeight}" />
+			<Setter Property="Padding" Value="10,0" />
+			<Setter Property="CornerRadius" Value="10" />
+			<Setter Property="Background" Value="{DynamicResource Muted}" />
+			<Setter Property="BorderBrush" Value="{DynamicResource Border}" />
+			<Setter Property="BorderThickness" Value="1" />
+			<Setter Property="Foreground" Value="{DynamicResource Foreground}" />
+			<Setter Property="CaretBrush" Value="{DynamicResource Primary}" />
+			<Setter Property="SelectionBrush" Value="{DynamicResource Primary80}" />
+			<Setter Property="SelectionForegroundBrush" Value="{DynamicResource Background}" />
+			<Setter Property="PlaceholderForeground" Value="{DynamicResource MutedForeground}" />
+			<Setter Property="FocusAdorner" Value="{x:Null}" />
+			<Setter Property="Cursor" Value="Ibeam" />
+			<Setter Property="Template">
+				<ControlTemplate>
+					<Border Name="PART_BorderElement"
+					        Padding="{TemplateBinding Padding}"
+					        CornerRadius="{TemplateBinding CornerRadius}"
+					        Background="{TemplateBinding Background}"
+					        BorderBrush="{TemplateBinding BorderBrush}"
+					        BorderThickness="{TemplateBinding BorderThickness}">
+						<ScrollViewer Name="PART_ScrollViewer"
+						              HorizontalScrollBarVisibility="Hidden"
+						              VerticalContentAlignment="Center"
+						              VerticalScrollBarVisibility="Hidden">
+							<Panel>
+								<TextBlock Name="PART_Placeholder"
+								           VerticalAlignment="Center"
+								           Foreground="{TemplateBinding PlaceholderForeground}"
+								           IsVisible="{TemplateBinding Text,
+								                                       Converter={x:Static StringConverters.IsNullOrEmpty}}"
+								           Text="{TemplateBinding PlaceholderText}" />
+
+								<TextPresenter Name="PART_TextPresenter"
+								               VerticalAlignment="Center"
+								               CaretBrush="{TemplateBinding CaretBrush}"
+								               CaretIndex="{TemplateBinding CaretIndex}"
+								               PasswordChar="{TemplateBinding PasswordChar}"
+								               RevealPassword="{TemplateBinding RevealPassword}"
+								               SelectionBrush="{TemplateBinding SelectionBrush}"
+								               SelectionEnd="{TemplateBinding SelectionEnd}"
+								               SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+								               SelectionStart="{TemplateBinding SelectionStart}"
+								               Text="{TemplateBinding Text,
+								                                      Mode=TwoWay}"
+								               TextAlignment="{TemplateBinding TextAlignment}"
+								               TextWrapping="{TemplateBinding TextWrapping}" />
+							</Panel>
+						</ScrollViewer>
+					</Border>
+				</ControlTemplate>
+			</Setter>
+		</ControlTheme>
+	</Styles.Resources>
+
+	<!--  button  -->
+	<Style Selector="Button">
+		<Setter Property="FontFamily" Value="{DynamicResource FontSans}" />
+		<Setter Property="FontSize" Value="12" />
+		<Setter Property="FontWeight" Value="Medium" />
+		<Setter Property="Height" Value="{DynamicResource ControlHeight}" />
+		<Setter Property="Padding" Value="10,0" />
+		<Setter Property="CornerRadius" Value="10" />
+		<Setter Property="BorderThickness" Value="0" />
+		<Setter Property="HorizontalContentAlignment" Value="Center" />
+		<Setter Property="VerticalContentAlignment" Value="Center" />
+		<Setter Property="Background" Value="{DynamicResource Primary}" />
+		<Setter Property="Foreground" Value="{DynamicResource Background}" />
+		<Setter Property="Cursor" Value="Hand" />
+		<Setter Property="FocusAdorner" Value="{x:Null}" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Border Name="PART_Root"
+				        CornerRadius="{TemplateBinding CornerRadius}"
+				        Background="{TemplateBinding Background}"
+				        BorderBrush="{TemplateBinding BorderBrush}"
+				        BorderThickness="{TemplateBinding BorderThickness}">
+					<ContentPresenter Name="PART_Content"
+					                  Padding="{TemplateBinding Padding}"
+					                  Content="{TemplateBinding Content}"
+					                  ContentTemplate="{TemplateBinding ContentTemplate}"
+					                  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+					                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+				</Border>
+			</ControlTemplate>
+		</Setter>
+	</Style>
+
+	<Style Selector="Button:pointerover">
+		<Setter Property="Background" Value="{DynamicResource Primary80}" />
+	</Style>
+
+	<Style Selector="Button:focus-visible">
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="BorderBrush" Value="{DynamicResource Foreground}" />
+	</Style>
+
+	<Style Selector="Button:disabled">
+		<Setter Property="Opacity" Value=".5" />
+	</Style>
+
+	<Style Selector="Button.stretch">
+		<Setter Property="HorizontalAlignment" Value="Stretch" />
+		<Setter Property="HorizontalContentAlignment" Value="Left" />
+	</Style>
+
+	<Style Selector="Button.ghost">
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="Foreground" Value="{DynamicResource MutedForeground}" />
+	</Style>
+
+	<Style Selector="Button.ghost:pointerover">
+		<Setter Property="Foreground" Value="{DynamicResource Foreground}" />
+	</Style>
+
+	<Style Selector="Button.destructive">
+		<Setter Property="Background" Value="{DynamicResource Destructive}" />
+		<Setter Property="Foreground" Value="{DynamicResource Foreground}" />
+	</Style>
+
+	<Style Selector="Button.destructive:pointerover">
+		<Setter Property="Background" Value="{DynamicResource Destructive20}" />
+	</Style>
+
+	<!--  sizes  -->
+	<Style Selector="Button.xs">
+		<Setter Property="Height" Value="{DynamicResource ControlHeightXs}" />
+		<Setter Property="FontSize" Value="12" />
+		<Setter Property="CornerRadius" Value="8" />
+	</Style>
+
+	<Style Selector="Button.sm">
+		<Setter Property="Height" Value="{DynamicResource ControlHeightSm}" />
+		<Setter Property="FontSize" Value="12.8" />
+		<Setter Property="CornerRadius" Value="8" />
+	</Style>
+
+	<Style Selector="Button.lg">
+		<Setter Property="Height" Value="{DynamicResource ControlHeightLg}" />
+	</Style>
+
+	<!--  icon only button (sets padding to 0), is also used for buttons in splitview when its pane is closed  -->
+	<Style Selector="Button.icon, SplitView:closed Button">
+		<Setter Property="Width" Value="{DynamicResource ControlHeight}" />
+		<Setter Property="Padding" Value="0" />
+		<Setter Property="HorizontalContentAlignment" Value="Center" />
+	</Style>
+
+	<Style Selector="Button.icon.xs">
+		<Setter Property="Width" Value="{DynamicResource ControlHeightXs}" />
+	</Style>
+
+	<Style Selector="Button.icon.sm">
+		<Setter Property="Width" Value="{DynamicResource ControlHeightSm}" />
+	</Style>
+
+	<Style Selector="Button.icon.lg">
+		<Setter Property="Width" Value="{DynamicResource ControlHeightLg}" />
+	</Style>
+
+	<!--  inputs  -->
+	<Style Selector="ComboBox">
+		<Setter Property="FontFamily" Value="{DynamicResource FontSans}" />
+		<Setter Property="FontSize" Value="14" />
+		<Setter Property="Height" Value="{DynamicResource ControlHeight}" />
+		<Setter Property="Padding" Value="10,0" />
+		<Setter Property="CornerRadius" Value="10" />
+		<Setter Property="Background" Value="{DynamicResource Muted}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource Border}" />
+		<Setter Property="Foreground" Value="{DynamicResource Foreground}" />
+		<Setter Property="Cursor" Value="Hand" />
+	</Style>
+
+	<Style Selector="ComboBoxItem">
+		<Setter Property="CornerRadius" Value="6" />
+	</Style>
+
+	<!--  listbox  -->
+	<Style Selector="ListBox">
+		<Setter Property="FontFamily" Value="{DynamicResource FontSans}" />
+		<Setter Property="FontSize" Value="14" />
+		<Setter Property="Background" Value="Transparent" />
+	</Style>
+
+	<Style Selector="ListBoxItem">
+		<Setter Property="Height" Value="{DynamicResource ControlHeight}" />
+		<Setter Property="VerticalContentAlignment" Value="Center" />
+		<Setter Property="Padding" Value="10,0" />
+		<Setter Property="CornerRadius" Value="6" />
+		<Setter Property="Foreground" Value="{DynamicResource MutedForeground}" />
+		<Setter Property="Cursor" Value="Hand" />
+		<Setter Property="FocusAdorner" Value="{x:Null}" />
+	</Style>
+
+	<!--  not last item, used for spacing items  -->
+	<Style Selector="ListBoxItem:not(:nth-last-child(1))">
+		<Setter Property="Margin" Value="0, 0, 0, 4" />
+	</Style>
+
+	<Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource Border}" />
+	</Style>
+
+	<Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="Foreground" Value="{DynamicResource Foreground}" />
+	</Style>
+
+	<Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource Border}" />
+	</Style>
+
+	<Style Selector="ListBoxItem:disabled">
+		<Setter Property="Opacity" Value=".5" />
+	</Style>
+
+	<!--  checkbox  -->
+	<Style Selector="CheckBox">
+		<Setter Property="FontFamily" Value="{DynamicResource FontSans}" />
+		<Setter Property="FontSize" Value="14" />
+		<Setter Property="Foreground" Value="{DynamicResource Foreground}" />
+		<Setter Property="MinHeight" Value="32" />
+		<Setter Property="Cursor" Value="Hand" />
+
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Grid Background="Transparent" ColumnDefinitions="16,*">
+					<Border x:Name="Box"
+					        Grid.Column="0"
+					        Width="16"
+					        Height="16"
+					        CornerRadius="4"
+					        VerticalAlignment="Center"
+					        Background="{DynamicResource Muted}"
+					        BorderBrush="{DynamicResource Border}"
+					        BorderThickness="2">
+						<Path x:Name="Check"
+						      HorizontalAlignment="Center"
+						      VerticalAlignment="Center"
+						      Data="M 0 4 L 3.5 7.5 L 9 1.5"
+						      IsVisible="False"
+						      Stroke="{DynamicResource Primary}"
+						      StrokeJoin="Round"
+						      StrokeLineCap="Round"
+						      StrokeThickness="2" />
+					</Border>
+					<ContentPresenter Name="PART_ContentPresenter"
+					                  Grid.Column="1"
+					                  Margin="8,2,0,0"
+					                  VerticalAlignment="Center"
+					                  Content="{TemplateBinding Content}"
+					                  ContentTemplate="{TemplateBinding ContentTemplate}" />
+				</Grid>
+			</ControlTemplate>
+		</Setter>
+	</Style>
+
+	<Style Selector="CheckBox:checked /template/ Path#Check, CheckBox:indeterminate /template/ Path#Check">
+		<Setter Property="IsVisible" Value="True" />
+	</Style>
+
+	<Style Selector="CheckBox:checked /template/ Border#Box, CheckBox:indeterminate /template/ Border#Box">
+		<Setter Property="BorderBrush" Value="{DynamicResource Primary}" />
+		<Setter Property="Background" Value="{DynamicResource Primary}" />
+	</Style>
+
+	<Style Selector="CheckBox:checked /template/ Path#Check, CheckBox:indeterminate /template/ Path#Check">
+		<Setter Property="Stroke" Value="{DynamicResource Background}" />
+	</Style>
+
+	<Style Selector="CheckBox:pointerover /template/ Border#Box">
+		<Setter Property="BorderBrush" Value="{DynamicResource Primary}" />
+	</Style>
+
+	<Style Selector="CheckBox:focus-visible /template/ Border#Box">
+		<Setter Property="BorderBrush" Value="{DynamicResource Primary}" />
+	</Style>
+
+	<Style Selector="CheckBox:disabled">
+		<Setter Property="Opacity" Value=".5" />
+	</Style>
+
+	<!--  splitview  -->
+	<Style Selector="SplitView">
+		<Setter Property="PaneBackground" Value="{DynamicResource Muted}" />
+	</Style>
+
+	<!--  separator  -->
+	<Style Selector="Separator">
+		<Setter Property="Margin" Value="4,2" />
+		<Setter Property="Opacity" Value=".25" />
+	</Style>
+</Styles>

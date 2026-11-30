@@ -18,7 +18,7 @@
 		       Height="600"
 		       HorizontalAlignment="Center"
 		       VerticalAlignment="Center"
-		       Background="Gray">
+		       Background="{DynamicResource Dialog}">
 			<ContentControl Content="{Binding CurrentPageViewModel}">
 				<ContentControl.DataTemplates>
 					<viewLocators:MainViewLocator />

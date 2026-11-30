@@ -10,8 +10,12 @@
 	           OpenPaneLength="200">
 		<SplitView.Pane>
 			<StackPanel>
-				<Button Click="GeneralClick" Content="GENERAL" />
-				<Button Click="TodoModulesClick" Content="TODO MODULES" />
+				<Button Classes="ghost stretch"
+				        Click="GeneralClick"
+				        Content="General" />
+				<Button Classes="ghost stretch"
+				        Click="TodoModulesClick"
+				        Content="Todo Modules" />
 			</StackPanel>
 		</SplitView.Pane>
 
@@ -20,14 +24,14 @@
 				<StackPanel Margin="16" Spacing="12">
 					<TextBlock x:Name="GeneralCategory"
 					           HorizontalAlignment="Center"
-					           Text="GENERAL" />
+					           Text="General" />
 					<CheckBox Content="Keep app running in the background after closing the window"
 					          IsChecked="{Binding KeepRunningInBackground}"
 					          IsVisible="{Binding IsDesktop}" />
 
 					<TextBlock x:Name="TodoModulesCategory"
 					           HorizontalAlignment="Center"
-					           Text="TODO MODULES" />
+					           Text="Todo Modules" />
 					<CheckBox Content="Enable notifications" IsChecked="{Binding EnableNotifications}" />
 					<CheckBox Content="Enable notifications for overdue tasks"
 					          IsChecked="{Binding NotifyOnOverdue}"

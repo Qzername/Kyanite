@@ -14,84 +14,64 @@
 	           IsPaneOpen="{Binding IsPaneOpen}"
 	           OpenPaneLength="200">
 		<SplitView.Pane>
-			<Border Padding="8">
-				<DockPanel>
-					<StackPanel DockPanel.Dock="Bottom" Spacing="8">
-						<Button Height="32"
-						        Padding="0"
-						        CornerRadius="10"
-						        Command="{Binding ManuallySynchronizeDatabaseCommand}">
-							<StackPanel Orientation="Horizontal" Spacing="6">
-								<LucideIcon Kind="CloudSync" Size="14" />
-								<TextBlock IsVisible="{Binding IsPaneOpen}" Text="Sync" />
-							</StackPanel>
-						</Button>
-						<Button Height="32"
-						        Padding="0"
-						        CornerRadius="10"
-						        Command="{Binding CreateModuleCommand}">
-							<StackPanel Orientation="Horizontal" Spacing="6">
-								<LucideIcon Kind="Pen" Size="14" />
-								<TextBlock IsVisible="{Binding IsPaneOpen}" Text="Create" />
-							</StackPanel>
-						</Button>
-						<Button Height="32"
-						        Padding="0"
-						        CornerRadius="10"
-						        Command="{Binding OpenSettingsCommand}">
-							<StackPanel Orientation="Horizontal" Spacing="6">
-								<LucideIcon Kind="Settings" Size="14" />
-								<TextBlock IsVisible="{Binding IsPaneOpen}" Text="Settings" />
-							</StackPanel>
-						</Button>
-					</StackPanel>
-
-					<Button Height="32"
-					        Padding="0"
-					        CornerRadius="10"
-					        DockPanel.Dock="Top"
-					        Command="{Binding TogglePaneCommand}">
+			<DockPanel Margin="8" VerticalSpacing="8">
+				<StackPanel DockPanel.Dock="Top" Spacing="8">
+					<Button Classes="ghost stretch" Command="{Binding TogglePaneCommand}">
 						<StackPanel Orientation="Horizontal" Spacing="6">
-							<LucideIcon Kind="Menu" Size="14" />
+							<LucideIcon Kind="Menu" Size="16" />
 							<TextBlock IsVisible="{Binding IsPaneOpen}" Text="Menu" />
 						</StackPanel>
 					</Button>
 
-					<Grid>
-						<ListBox Background="Transparent"
-						         ItemsSource="{Binding AllModules}"
-						         SelectedItem="{Binding SelectedModule}">
-							<ListBox.Styles>
-								<!--  let the row template fill the whole ListBoxItem, so the context menu covers the full row  -->
-								<Style Selector="ListBoxItem">
-									<Setter Property="Padding" Value="0" />
-									<Setter Property="HorizontalContentAlignment" Value="Stretch" />
-								</Style>
-							</ListBox.Styles>
+					<Separator />
+				</StackPanel>
 
-							<ListBox.ItemTemplate>
-								<DataTemplate>
-									<Border Padding="16,10" Background="Transparent">
-										<Border.ContextMenu>
-											<ContextMenu>
-												<MenuItem Header="Remove"
-												          Command="{Binding $parent[ListBox].DataContext.DeleteModuleCommand}"
-												          CommandParameter="{Binding}" />
-											</ContextMenu>
-										</Border.ContextMenu>
-										<TextBlock Text="{Binding Name}" />
-									</Border>
-								</DataTemplate>
-							</ListBox.ItemTemplate>
-						</ListBox>
+				<StackPanel DockPanel.Dock="Bottom" Spacing="8">
+					<Button Classes="ghost stretch" Command="{Binding ManuallySynchronizeDatabaseCommand}">
+						<StackPanel Orientation="Horizontal" Spacing="6">
+							<LucideIcon Kind="CloudSync" Size="16" />
+							<TextBlock IsVisible="{Binding IsPaneOpen}" Text="Sync" />
+						</StackPanel>
+					</Button>
 
-						<controls:LoadingCircle HorizontalAlignment="Center"
-						                        VerticalAlignment="Center"
-						                        IsVisible="{Binding !IsDataLoaded}" />
-					</Grid>
-				</DockPanel>
-			</Border>
+					<Button Classes="ghost stretch" Command="{Binding CreateModuleCommand}">
+						<StackPanel Orientation="Horizontal" Spacing="6">
+							<LucideIcon Kind="Pen" Size="16" />
+							<TextBlock IsVisible="{Binding IsPaneOpen}" Text="Create" />
+						</StackPanel>
+					</Button>
 
+					<Button Classes="ghost stretch" Command="{Binding OpenSettingsCommand}">
+						<StackPanel Orientation="Horizontal" Spacing="6">
+							<LucideIcon Kind="Settings" Size="16" />
+							<TextBlock IsVisible="{Binding IsPaneOpen}" Text="Settings" />
+						</StackPanel>
+					</Button>
+				</StackPanel>
+
+				<Grid>
+					<ListBox ItemsSource="{Binding AllModules}" SelectedItem="{Binding SelectedModule}">
+						<ListBox.ItemTemplate>
+							<DataTemplate>
+								<Border Background="Transparent">
+									<Border.ContextMenu>
+										<ContextMenu>
+											<MenuItem Header="Remove"
+											          Command="{Binding $parent[ListBox].DataContext.DeleteModuleCommand}"
+											          CommandParameter="{Binding}" />
+										</ContextMenu>
+									</Border.ContextMenu>
+									<TextBlock Text="{Binding Name}" />
+								</Border>
+							</DataTemplate>
+						</ListBox.ItemTemplate>
+					</ListBox>
+
+					<controls:LoadingCircle HorizontalAlignment="Center"
+					                        VerticalAlignment="Center"
+					                        IsVisible="{Binding !IsDataLoaded}" />
+				</Grid>
+			</DockPanel>
 		</SplitView.Pane>
 
 		<SplitView.Content>

@@ -45,7 +45,6 @@ internal partial class AppViewModel(IServiceProvider serviceProvider) : ViewMode
 			//async void: any exception thrown here (failed save, offline upload) would abort the process and lose the session
 			try
 			{
-
 				//app is not configured; close the app
 				if (databaseStackProvider.ActiveStack is null)
 				{
@@ -54,7 +53,7 @@ internal partial class AppViewModel(IServiceProvider serviceProvider) : ViewMode
 				}
 
 				if (shellViewModelProvider.TryRetriveShellCurrentViewModel(out MainViewModel mainViewModel) &&
-					mainViewModel.SelectedModule is not null)
+				    mainViewModel.SelectedModule is not null)
 					await moduleManager.SaveModule(mainViewModel.SelectedModule);
 
 				await databaseStackProvider.ActiveStack.OnWindowClosing();
