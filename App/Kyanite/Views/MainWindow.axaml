@@ -6,33 +6,16 @@
         xmlns:views="using:Kyanite.Views"
         Width="1366"
         Height="768"
+        Background="{DynamicResource Background}"
         ExtendClientAreaToDecorationsHint="True"
+        FontFamily="{DynamicResource FontSans}"
+        Foreground="{DynamicResource Foreground}"
         Icon="/Assets/kyanite-logo.ico"
         Title="Kyanite"
+        WindowDecorations="None"
         d:DesignHeight="450"
         d:DesignWidth="800"
         mc:Ignorable="d"
         x:CompileBindings="False">
-
-	<!--  this does nothing on Linux  -->
-	<Window.Styles>
-		<!--  Hide default title bar  -->
-		<Style Selector="WindowDrawnDecorations /template/ Panel#PART_TitleTextPanel &gt; TextBlock">
-			<Setter Property="IsVisible" Value="False" />
-		</Style>
-
-		<!--  Hide full screen button (not the maximalize window)  -->
-		<Style Selector="WindowDrawnDecorations /template/ Button#PART_FullScreenButton">
-			<Setter Property="IsVisible" Value="False" />
-		</Style>
-
-		<Style Selector="WindowDrawnDecorations /template/ StackPanel#PART_OverlayPanel">
-			<Setter Property="HorizontalAlignment" Value="Right" />
-			<Setter Property="VerticalAlignment" Value="Center" />
-			<!--  this fixes gap between last button and edge  -->
-			<Setter Property="Width" Value="138" />
-		</Style>
-	</Window.Styles>
-
 	<views:ShellView />
 </Window>

@@ -16,13 +16,14 @@
 		<Panel IsVisible="{Binding DialogService.CurrentDialog, Converter={x:Static ObjectConverters.IsNotNull}}">
 			<Panel HorizontalAlignment="Stretch"
 			       VerticalAlignment="Stretch"
-			       Background="#99393939" />
+			       Background="{DynamicResource Background}"
+			       Opacity=".5" />
 
 			<DockPanel Width="{Binding DialogService.CurrentDialog.Width}"
 			           Height="{Binding DialogService.CurrentDialog.Height}"
 			           HorizontalAlignment="Center"
 			           VerticalAlignment="Center"
-			           Background="Black">
+			           Background="{DynamicResource Dialog}">
 
 				<ItemsControl HorizontalAlignment="Center"
 				              DockPanel.Dock="Bottom"
