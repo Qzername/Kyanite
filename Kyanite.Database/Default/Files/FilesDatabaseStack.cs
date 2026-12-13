@@ -33,7 +33,8 @@ public class FilesDatabaseStack : DatabaseStack
 
 	public override async void OnRemoved()
 	{
-		Directory.Delete(_databaseDirPath);
+		Directory.Delete(_databaseDirPath, recursive: true);
+		_lookupTable.RemoveLookupFile();
 	}
 
 	public override DatabaseInitializationViewModelBase CreateInitializationViewModel()

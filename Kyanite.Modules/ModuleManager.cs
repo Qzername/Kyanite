@@ -107,12 +107,7 @@ public class ModuleManager()
 			if (fieldData is null)
 				continue;
 
-			var value = CreateObjectFromDataInformation(fieldData, synchronizableField.FieldType);
-
-			if (value is null)
-				continue;
-
-			synchronizableField.SetValue(module, value);
+			synchronizableField.SetValue(module, CreateObjectFromDataInformation(fieldData));
 		}
 
 		module.Refresh();
@@ -133,6 +128,13 @@ public class ModuleManager()
 			await databaseStack.DataRepository.UpdateAsync(fieldData, module.ModuleId);
 		}
 	}
+
+	public async Task SaveAllModules()
+	{
+		foreach (var module in modules)
+			await SaveModule(module);
+	}
+
 
 	public async Task DeleteModule(Module module)
 	{
@@ -171,20 +173,27 @@ public class ModuleManager()
 			Value = JsonSerializer.Serialize(value, value?.GetType() ?? typeof(object))
 		};
 
-	public object? CreateObjectFromDataInformation(DataInformation dataInfo, Type? fallbackType = null)
+	public object? CreateObjectFromDataInformation(DataInformation dataInfo)
 	{
 		if (dataInfo is null)
 			return null;
 
-		if (string.IsNullOrEmpty(dataInfo.Type) && fallbackType is null)
+		if (string.IsNullOrEmpty(dataInfo.Type))
 			return null;
 
-		Type? type = string.IsNullOrEmpty(dataInfo.Type) ? fallbackType : Type.GetType(dataInfo.Type);
+		Type? type = Type.GetType(dataInfo.Type);
 
 		if (type is null)
 			throw new InvalidOperationException($"Could not find type '{dataInfo.Type}'.");
 
-		return JsonSerializer.Deserialize(dataInfo.Value, type);
+		try
+		{
+			return JsonSerializer.Deserialize(dataInfo.Value, type);
+		}
+		catch(JsonException)
+		{
+			return dataInfo.Value;
+		}
 	}
 }
 

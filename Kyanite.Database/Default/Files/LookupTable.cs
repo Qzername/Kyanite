@@ -82,6 +82,12 @@ public class LookupTable
 		File.WriteAllText(LookupTablePath, JsonSerializer.Serialize(this));
 	}
 
+	public void RemoveLookupFile()
+	{
+		if (File.Exists(LookupTablePath))
+			File.Delete(LookupTablePath);
+	}
+
 	void CreateLookupFile()
 	{
 		Modules = GetAllModulesNoLookup(DatabaseDirPath);
@@ -99,6 +105,9 @@ public class LookupTable
 
 	List<LookupTableModule> GetAllModulesNoLookup(string databaseDirPath)
 	{
+		if (!Directory.Exists(databaseDirPath))
+			return [];
+
 		var files = Directory.GetFiles(databaseDirPath);
 
 		var modules = new List<LookupTableModule>();
@@ -144,4 +153,6 @@ public class LookupTable
 		var data = new LookupTableFile { Modules = Modules };
 		File.WriteAllText(LookupTablePath, JsonSerializer.Serialize(data));
 	}
+
+	
 }
