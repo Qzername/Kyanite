@@ -5,8 +5,7 @@ namespace Kyanite.Database.Default.Files;
 public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable) : IDataRepository
 {
 	readonly string _databaseDirPath = databaseDirPath;
-
-	LookupTable _lookupTable = lookupTable;
+	readonly LookupTable _lookupTable = lookupTable;
 
 	public async Task<DataInformation> AddAsync(DataInformation data, Guid moduleId)
 	{

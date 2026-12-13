@@ -46,6 +46,7 @@ public class LookupTable
 
 	public static string AddUniqueSuffix(string input)
 	{
+		//.ToString("N") = 32 digits, no '-'
 		string suffix = Guid.NewGuid().ToString("N")[..8];
 
 		return $"{input}_{suffix}";

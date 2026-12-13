@@ -4,9 +4,8 @@ namespace Kyanite.Database.Default.Files;
 
 public class FilesDatabaseStack : DatabaseStack
 {
-	string DatabaseDirPath { get; }
-
-	LookupTable _lookupTable;
+	readonly string _databaseDirPath;
+	readonly LookupTable _lookupTable;
 
 	public FilesDatabaseStack() : this(Path.Combine(KyaniteDataDirectory, "modules")) { }
 
@@ -21,7 +20,7 @@ public class FilesDatabaseStack : DatabaseStack
 				new FilesModuleRepository(databaseDirPath, lookupTable),
 				new FilesDataRepository(databaseDirPath, lookupTable))
 	{
-		DatabaseDirPath = databaseDirPath;
+		_databaseDirPath = databaseDirPath;
 		_lookupTable = lookupTable;
 	}
 
@@ -34,7 +33,7 @@ public class FilesDatabaseStack : DatabaseStack
 
 	public override async void OnRemoved()
 	{
-		Directory.Delete(DatabaseDirPath);
+		Directory.Delete(_databaseDirPath);
 	}
 
 	public override DatabaseInitializationViewModelBase CreateInitializationViewModel()

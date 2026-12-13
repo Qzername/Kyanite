@@ -3,8 +3,7 @@ namespace Kyanite.Database.Default.Files;
 public class FilesModuleRepository : IModuleRepository
 {
 	readonly string _databaseDirPath;
-
-	LookupTable _lookupTable;
+	readonly LookupTable _lookupTable;
 
 	public FilesModuleRepository(string databaseDirPath, LookupTable lookupTable)
 	{
