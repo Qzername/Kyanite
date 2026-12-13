@@ -19,7 +19,7 @@ public class FilesModuleRepository : IModuleRepository
 		var moduleWithId = module with { Id = Guid.NewGuid() };
 
 		var relativePath = LookupTable.AddUniqueSuffix(LookupTable.SanitizeFileName(moduleWithId.Name));
-		relativePath += (module.Type == "Note") ? ".md" : ".json";
+		relativePath += (module.Type == LookupTable.NotesModuleType) ? ".md" : ".json";
 
 		File.Create(relativePath).Dispose();
 
@@ -66,7 +66,7 @@ public class FilesModuleRepository : IModuleRepository
 		var relativePath = Path.Combine(_databaseDirPath, lookupTableModule.Path);
 
 		var newRelativePath = LookupTable.AddUniqueSuffix(LookupTable.SanitizeFileName(module.Name));
-		newRelativePath += (module.Type == "Note") ? ".md" : ".json";
+		newRelativePath += (module.Type == LookupTable.NotesModuleType) ? ".md" : ".json";
 
 		_lookupTable.UpdateModule(new LookupTableModule
 		{

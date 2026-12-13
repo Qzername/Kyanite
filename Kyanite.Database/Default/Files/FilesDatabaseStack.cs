@@ -8,12 +8,12 @@ public class FilesDatabaseStack : DatabaseStack
 
 	LookupTable _lookupTable;
 
-	public FilesDatabaseStack() : this(Path.Combine(KyaniteDataDir, "modules")) { }
+	public FilesDatabaseStack() : this(Path.Combine(KyaniteDataDirectory, "modules")) { }
 
 	private FilesDatabaseStack(string databaseDirPath)
 		: this(
 				databaseDirPath,
-				new LookupTable(Path.Combine(KyaniteDataDir, "lookup-table.json"), databaseDirPath))
+				new LookupTable(Path.Combine(KyaniteDataDirectory, "lookup-table.json"), databaseDirPath))
 	{ }
 
 	private FilesDatabaseStack(string databaseDirPath, LookupTable lookupTable)

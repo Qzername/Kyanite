@@ -9,9 +9,7 @@ namespace Kyanite.Services;
 
 internal class AppSettingsService : IAppSettingsService
 {
-	readonly string AppDataDirectory = KyaniteDataDir;
-
-	readonly string FullPathToSetingsFile = Path.Combine(KyaniteDataDir, "settings.json");
+	readonly string FullPathToSetingsFile = Path.Combine(KyaniteDataDirectory, "settings.json");
 
 	public AppSettings CurrentAppSettings { get; private set; } = new();
 
@@ -22,8 +20,8 @@ internal class AppSettingsService : IAppSettingsService
 
 	public void Save(AppSettings appSettings)
 	{
-		if (!Directory.Exists(AppDataDirectory))
-			Directory.CreateDirectory(AppDataDirectory);
+		if (!Directory.Exists(KyaniteDataDirectory))
+			Directory.CreateDirectory(KyaniteDataDirectory);
 
 		string json = JsonSerializer.Serialize(appSettings);
 		File.WriteAllText(FullPathToSetingsFile, json);
@@ -33,7 +31,7 @@ internal class AppSettingsService : IAppSettingsService
 
 	void Load()
 	{
-		if (!Directory.Exists(AppDataDirectory) || !File.Exists(FullPathToSetingsFile))
+		if (!Directory.Exists(KyaniteDataDirectory) || !File.Exists(FullPathToSetingsFile))
 		{
 			CurrentAppSettings = new AppSettings();
 			return;

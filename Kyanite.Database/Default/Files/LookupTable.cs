@@ -4,6 +4,8 @@ namespace Kyanite.Database.Default.Files;
 
 public class LookupTable
 {
+	public const string NotesModuleType = "Note";
+
 	string LookupTablePath;
 	string DatabaseDirPath;
 
@@ -106,7 +108,7 @@ public class LookupTable
 
 			if (Path.GetFileName(file).EndsWith(".md"))
 			{
-				type = "Note";
+				type = NotesModuleType;
 			}
 			else if (Path.GetFileName(file).EndsWith(".json"))
 			{

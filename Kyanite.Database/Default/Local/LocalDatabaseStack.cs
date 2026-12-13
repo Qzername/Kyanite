@@ -53,5 +53,5 @@ public class LocalDatabaseStack()
 		=> new LocalInitializationViewModel();
 
 	protected static string GetFilePath()
-		=> Path.Combine(KyaniteDataDir, DatabaseFilename);
+		=> Path.Combine(KyaniteDataDirectory, DatabaseFilename);
 }

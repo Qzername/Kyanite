@@ -13,7 +13,7 @@ public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable
 		var module = _lookupTable.GetById(moduleId);
 		var path = Path.Combine(_databaseDirPath, module.Path);
 
-		if (module.Type == "Note")
+		if (module.Type == LookupTable.NotesModuleType)
 		{
 			await File.WriteAllTextAsync(path, JsonSerializer.Deserialize<string>(data.Value) ?? "");
 		}
@@ -33,7 +33,7 @@ public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable
 		var module = _lookupTable.GetById(moduleId);
 		var path = Path.Combine(_databaseDirPath, module.Path);
 
-		if (module.Type == "Note")
+		if (module.Type == LookupTable.NotesModuleType)
 			return Task.FromResult<IEnumerable<DataInformation>>(
 			[
 				new DataInformation { Id = "_text", Type = "", Value = File.ReadAllText(path) }
@@ -56,7 +56,7 @@ public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable
 		var module = _lookupTable.GetById(moduleId);
 		var path = Path.Combine(_databaseDirPath, module.Path);
 
-		if (module.Type == "Note")
+		if (module.Type == LookupTable.NotesModuleType)
 		{
 			if (dataId != "_text")
 				throw new KeyNotFoundException($"Data '{dataId}' was not found for module '{moduleId}'.");
@@ -78,7 +78,7 @@ public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable
 		var module = _lookupTable.GetById(moduleId);
 		var path = Path.Combine(_databaseDirPath, module.Path);
 
-		if (module.Type == "Note")
+		if (module.Type == LookupTable.NotesModuleType)
 		{
 			await File.WriteAllTextAsync(path, JsonSerializer.Deserialize<string>(data.Value) ?? "");
 			return data;
@@ -97,7 +97,7 @@ public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable
 		var module = _lookupTable.GetById(moduleId);
 		var path = Path.Combine(_databaseDirPath, module.Path);
 
-		if (module.Type == "Note")
+		if (module.Type == LookupTable.NotesModuleType)
 		{
 			await File.WriteAllTextAsync(path, "");
 			return;

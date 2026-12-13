@@ -12,15 +12,6 @@ public partial class FilesInitializationView : UserControl
 
 	void OverrideDefaultPath(object? sender, RoutedEventArgs e)
 	{
-		var isChecked = OverrideCheckbox.IsChecked!.Value;
-
-		if (isChecked)
-		{
-			OverrideText.IsVisible = true;
-		}
-		else
-		{
-			OverrideText.IsVisible = false;
-		}
+		OverrideText.IsVisible = OverrideCheckbox.IsChecked!.Value;
 	}
 }
