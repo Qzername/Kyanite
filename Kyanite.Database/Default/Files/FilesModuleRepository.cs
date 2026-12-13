@@ -20,7 +20,9 @@ public class FilesModuleRepository : IModuleRepository
 		var relativePath = LookupTable.AddUniqueSuffix(LookupTable.SanitizeFileName(moduleWithId.Name));
 		relativePath += (module.Type == LookupTable.NotesModuleType) ? ".md" : ".json";
 
-		File.Create(relativePath).Dispose();
+		var path = Path.Combine(_databaseDirPath, relativePath);
+
+		File.Create(path).Dispose();
 
 		_lookupTable.AddModule(new LookupTableModule
 		{

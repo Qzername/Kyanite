@@ -190,7 +190,7 @@ public class ModuleManager()
 		{
 			return JsonSerializer.Deserialize(dataInfo.Value, type);
 		}
-		catch(JsonException)
+		catch (JsonException)
 		{
 			return dataInfo.Value;
 		}
