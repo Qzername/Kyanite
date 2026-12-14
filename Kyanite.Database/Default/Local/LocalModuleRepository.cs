@@ -25,7 +25,6 @@ public class LocalModuleRepository : IModuleRepository
 		string createModuleTableQuery = $@"
             CREATE TABLE IF NOT EXISTS ""{moduleWithId.Id}"" (
             Id TEXT PRIMARY KEY,
-            Type TEXT NOT NULL,
             Value TEXT NOT NULL
         );";
 
