@@ -154,5 +154,5 @@ public class LookupTable
 		File.WriteAllText(LookupTablePath, JsonSerializer.Serialize(data));
 	}
 
-	
+
 }
