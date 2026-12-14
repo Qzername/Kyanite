@@ -35,7 +35,11 @@ public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable
 		if (module.Type == LookupTable.NotesModuleType)
 			return Task.FromResult<IEnumerable<DataInformation>>(
 			[
-				new DataInformation { Id = "_text", Type = "", Value = File.ReadAllText(path) }
+				new DataInformation
+				{
+					Id = "_text",
+					Value = JsonSerializer.Serialize(File.ReadAllText(path))
+				}
 			]);
 
 		IEnumerable<DataInformation> data = ReadJson(path)
@@ -43,7 +47,6 @@ public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable
 			.Select(pair => new DataInformation
 			{
 				Id = $"_{pair.Key}",
-				Type = "",
 				Value = pair.Value.GetRawText()
 			});
 
@@ -60,7 +63,11 @@ public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable
 			if (dataId != "_text")
 				throw new KeyNotFoundException($"Data '{dataId}' was not found for module '{moduleId}'.");
 
-			return new DataInformation { Id = "_text", Type = "", Value = File.ReadAllText(path) };
+			return new DataInformation
+			{
+				Id = "_text",
+				Value = JsonSerializer.Serialize(File.ReadAllText(path))
+			};
 		}
 
 		var values = ReadJson(path);
@@ -69,7 +76,11 @@ public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable
 		if (!values.TryGetValue(key, out var value))
 			throw new KeyNotFoundException($"Data '{dataId}' was not found for module '{moduleId}'.");
 
-		return new DataInformation { Id = $"_{key}", Type = "", Value = value.GetRawText() };
+		return new DataInformation
+		{
+			Id = $"_{key}",
+			Value = value.GetRawText()
+		};
 	}
 
 	public async Task<DataInformation> UpdateAsync(DataInformation data, Guid moduleId)
@@ -86,6 +97,7 @@ public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable
 		var values = ReadJson(path);
 		values["type"] = JsonSerializer.SerializeToElement(module.Type);
 		values[GetKey(data.Id)] = JsonElement.Parse(data.Value);
+
 		await File.WriteAllTextAsync(path, JsonSerializer.Serialize(values));
 
 		return data;
