@@ -1,6 +1,6 @@
 namespace Kyanite.Modules.Exceptions;
 
-internal class WrongFieldDataProvidedException :Exception
+internal class WrongFieldDataProvidedException : Exception
 {
 	const string ExceptionMessage = """
 		The ModuleManager tried to set values in module, but the provided data is incorrect.
