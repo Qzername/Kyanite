@@ -47,7 +47,7 @@ internal partial class MainViewModel : ViewModelBase
 		if (_databaseStackProvider.ActiveStack is null)
 			return;
 
-		await _databaseStackProvider.ActiveStack.OnWindowClosing();
+		await _moduleManager.SaveAllModules();
 	}
 
 	[RelayCommand]

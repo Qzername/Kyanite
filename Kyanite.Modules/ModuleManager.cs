@@ -143,6 +143,13 @@ public class ModuleManager()
 		}
 	}
 
+	public async Task SaveAllModules()
+	{
+		foreach (var module in modules)
+			await SaveModule(module);
+	}
+
+
 	public async Task DeleteModule(Module module)
 	{
 		if (databaseStack is null)
@@ -179,3 +186,4 @@ public class ModuleManager()
 			Value = JsonSerializer.Serialize(value, value?.GetType() ?? typeof(object))
 		};
 }
+
