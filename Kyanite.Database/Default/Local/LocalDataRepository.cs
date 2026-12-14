@@ -15,8 +15,8 @@ public class LocalDataRepository : IDataRepository
 	public async Task<DataInformation> AddAsync(DataInformation data, Guid moduleId)
 	{
 		string addQuery = @$"
-            INSERT INTO ""{moduleId}"" (Id, Type, Value)
-            VALUES (@Id, @Type, @Value);";
+            INSERT INTO ""{moduleId}"" (Id, Value)
+            VALUES (@Id, @Value);";
 
 		CheckForInitialization();
 
@@ -28,7 +28,7 @@ public class LocalDataRepository : IDataRepository
 	public async Task<IEnumerable<DataInformation>> GetAllAsync(Guid moduleId)
 	{
 		string getAllQuery = @$"
-            SELECT Id, Type, Value
+            SELECT Id, Value
             FROM ""{moduleId}"";";
 
 		CheckForInitialization();
@@ -39,7 +39,7 @@ public class LocalDataRepository : IDataRepository
 	public async Task<DataInformation> GetSingleAsync(string dataId, Guid moduleId)
 	{
 		string getSingleQuery = @$"
-            SELECT Id, Type, Value
+            SELECT Id, Value
             FROM ""{moduleId}""
             WHERE Id = @DataId;";
 
@@ -52,7 +52,7 @@ public class LocalDataRepository : IDataRepository
 	{
 		string updateQuery = @$"
             UPDATE ""{moduleId}""
-            SET Type = @Type, Value = @Value
+            SET Value = @Value
             WHERE Id = @Id;";
 
 		CheckForInitialization();
