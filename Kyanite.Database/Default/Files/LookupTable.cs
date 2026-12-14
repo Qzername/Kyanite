@@ -20,18 +20,6 @@ public class LookupTable
 	{
 		LookupTablePath = lookupTablePath;
 		DatabaseDirPath = databaseDirPath;
-
-		if (!File.Exists(LookupTablePath))
-		{
-			CreateLookupFile();
-
-			return;
-		}
-
-		// TODO: should handle a case when a new file is added
-		// check if every module is in the lookup-table, if not add, then write to Modules
-
-		LoadFromLookupFile();
 	}
 
 	public static string SanitizeFileName(string input)
@@ -50,6 +38,21 @@ public class LookupTable
 		string suffix = Guid.NewGuid().ToString("N")[..8];
 
 		return $"{input}_{suffix}";
+	}
+
+	public void PrepareLookupTable()
+	{
+		if (!File.Exists(LookupTablePath))
+		{
+			CreateLookupFile();
+
+			return;
+		}
+
+		// TODO: should handle a case when a new file is added
+		// check if every module is in the lookup-table, if not add, then write to Modules
+
+		LoadFromLookupFile();
 	}
 
 	public void AddModule(LookupTableModule lookupTableModule)

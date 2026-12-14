@@ -4,6 +4,8 @@ namespace Kyanite.Database.Default.Files;
 
 public class FilesDatabaseStack : DatabaseStack
 {
+	public override string FriendlyName => "Files";
+
 	readonly string _databaseDirPath;
 	readonly LookupTable _lookupTable;
 
@@ -24,10 +26,9 @@ public class FilesDatabaseStack : DatabaseStack
 		_lookupTable = lookupTable;
 	}
 
-	public override string FriendlyName => "Files";
-
 	public override async Task<bool> Prepare(Dictionary<string, string> data)
 	{
+		_lookupTable.PrepareLookupTable();
 		return true;
 	}
 
