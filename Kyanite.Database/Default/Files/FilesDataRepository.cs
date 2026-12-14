@@ -15,6 +15,7 @@ public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable
 		if (module.Type == LookupTable.NotesModuleType)
 		{
 			await File.WriteAllTextAsync(path, JsonSerializer.Deserialize<string>(data.Value) ?? "");
+			return data;
 		}
 
 		// TODO: settings in todo files should be null if not overriden
