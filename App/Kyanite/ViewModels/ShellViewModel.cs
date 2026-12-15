@@ -36,7 +36,7 @@ internal partial class ShellViewModel : ViewModelBase
 
 	public void UpdateView()
 	{
-		if (_appSettingsService.CurrentAppSettings.DatabaseInformationInitialized)
+		if (CheckIfDatabaseStackIsInitializedProperly())
 			CurrentViewModel = _serviceProvider.GetRequiredService<MainViewModel>();
 		else
 			CurrentViewModel = new InitialConfigurationViewModel(
@@ -46,5 +46,17 @@ internal partial class ShellViewModel : ViewModelBase
 				_serviceProvider.GetRequiredService<DatabaseStackLoader>(),
 				_serviceProvider.GetRequiredService<DatabaseStackProvider>()
 			);
+	}
+
+	bool CheckIfDatabaseStackIsInitializedProperly()
+	{
+		var databaseStackProvider = _serviceProvider.GetRequiredService<DatabaseStackProvider>();
+
+		// check if app was initialized but creation of stack failed
+		if (_appSettingsService.CurrentAppSettings.DatabaseStackType is not null &&
+			databaseStackProvider.ActiveStack is null)
+			return false;
+
+		return _appSettingsService.CurrentAppSettings.DatabaseInformationInitialized;
 	}
 }
