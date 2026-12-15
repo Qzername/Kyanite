@@ -15,16 +15,26 @@ internal class DatabaseStackProvider
 		if (!appSettingsService.CurrentAppSettings.DatabaseInformationInitialized)
 			return;
 
-		if (string.IsNullOrEmpty(appSettingsService.CurrentAppSettings.DatabaseStackType))
-			throw new Exception("DatabaseStackType expected to be set in appSettings");
-
-		var stackType = databaseStackLoader.DatabaseStackTypes[appSettingsService.CurrentAppSettings.DatabaseStackType];
-		var instance = ActivatorUtilities.CreateInstance(serviceProvider, stackType);
-		SetStack((DatabaseStack)instance);
+		LoadStack(serviceProvider, appSettingsService, databaseStackLoader);
 	}
 
 	public void SetStack(DatabaseStack databaseStack)
 	{
 		ActiveStack = databaseStack ?? throw new ArgumentNullException(nameof(databaseStack));
+	}
+
+	void LoadStack(IServiceProvider serviceProvider, IAppSettingsService appSettingsService, DatabaseStackLoader databaseStackLoader)
+	{
+		if (string.IsNullOrEmpty(appSettingsService.CurrentAppSettings.DatabaseStackType))
+			throw new Exception("DatabaseStackType expected to be set in appSettings");
+
+		if (!databaseStackLoader.DatabaseStackTypes.TryGetValue(appSettingsService.CurrentAppSettings.DatabaseStackType, out var stackType))
+		{
+			ActiveStack = null;
+			return;
+		}
+
+		var instance = ActivatorUtilities.CreateInstance(serviceProvider, stackType);
+		SetStack((DatabaseStack)instance);
 	}
 }
