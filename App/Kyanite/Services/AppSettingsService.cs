@@ -38,6 +38,14 @@ internal class AppSettingsService : IAppSettingsService
 		}
 
 		string json = File.ReadAllText(FullPathToSetingsFile);
-		CurrentAppSettings = JsonSerializer.Deserialize<AppSettings>(json) ?? new();
+
+		try
+		{
+			CurrentAppSettings = JsonSerializer.Deserialize<AppSettings>(json) ?? new();
+		}
+		catch (JsonException)
+		{
+			CurrentAppSettings = new();
+		}
 	}
 }
