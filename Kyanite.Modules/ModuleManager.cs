@@ -32,34 +32,6 @@ public class ModuleManager()
 		IsStackPrepared = true;
 	}
 
-	void LoadModuleTypesFromAssembly()
-	{
-		var assembly = Assembly.GetExecutingAssembly();
-
-		var foundModules = from t in Assembly.GetExecutingAssembly().GetTypes()
-						   where typeof(Module).IsAssignableFrom(t) &&
-								 t != typeof(Module) &&
-								 t.Namespace is not null &&
-								 t.Namespace.StartsWith(DefaultModuleNamespace)
-						   select t;
-
-		foreach (var moduleType in foundModules)
-			ModuleTypes[moduleType.Name.Replace("ViewModel", string.Empty)] = moduleType;
-	}
-
-	async Task LoadSavedModulesFromDatabase()
-	{
-		if (databaseStack is null)
-			throw new Exception("Module manager needs to be prepared before usage");
-
-		await databaseStack.Prepare(databaseStackData);
-
-		var moduleInformations = await databaseStack.ModuleRepository.GetAllAsync();
-
-		foreach (var moduleInformation in moduleInformations)
-			modules.Add(ConvertInformationToModule(moduleInformation));
-	}
-
 	public async Task<Module> CreateModule(string name, string type)
 	{
 		if (databaseStack is null)
@@ -167,6 +139,35 @@ public class ModuleManager()
 		IsStackPrepared = false;
 		modules.Clear();
 		ModuleTypes.Clear();
+	}
+
+	void LoadModuleTypesFromAssembly()
+	{
+		var assembly = Assembly.GetExecutingAssembly();
+
+		var foundModules = from t in Assembly.GetExecutingAssembly().GetTypes()
+						   where typeof(Module).IsAssignableFrom(t) &&
+								 t != typeof(Module) &&
+								 t.Namespace is not null &&
+								 t.Namespace.StartsWith(DefaultModuleNamespace)
+						   select t;
+
+		foreach (var moduleType in foundModules)
+			ModuleTypes[moduleType.Name.Replace("ViewModel", string.Empty)] = moduleType;
+	}
+
+	async Task LoadSavedModulesFromDatabase()
+	{
+		if (databaseStack is null)
+			throw new Exception("Module manager needs to be prepared before usage");
+
+		if (!await databaseStack.Prepare(databaseStackData))
+			throw new Exception("Failed to prepare database stack");
+
+		var moduleInformations = await databaseStack.ModuleRepository.GetAllAsync();
+
+		foreach (var moduleInformation in moduleInformations)
+			modules.Add(ConvertInformationToModule(moduleInformation));
 	}
 
 	Module ConvertInformationToModule(ModuleInformation moduleInformation)

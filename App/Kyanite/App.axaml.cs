@@ -22,7 +22,7 @@ public partial class App : Application
 		AvaloniaXamlLoader.Load(this);
 
 		// Force dark theme
-		Application.Current!.RequestedThemeVariant = ThemeVariant.Dark;
+		Current!.RequestedThemeVariant = ThemeVariant.Dark;
 
 		// override font for PleasantUI library
 		PleasantSettings.Current!.Font = (FontFamily)Resources["Unbounded"]!;
@@ -46,7 +46,7 @@ public partial class App : Application
 
 		if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
 		{
-			appViewModel.OpenApplication();
+			appViewModel.OpenDesktopApplication();
 			desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
 		}
 		else if (ApplicationLifetime is IActivityApplicationLifetime singleViewFactoryApplicationLifetime)

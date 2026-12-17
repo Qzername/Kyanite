@@ -4,7 +4,6 @@ using CommunityToolkit.Mvvm.Input;
 using Kyanite.Controls.ErrorInformation;
 using Kyanite.Core.Dialogs;
 using Kyanite.Core.Services;
-using Kyanite.Database;
 using Kyanite.Modules;
 using Kyanite.Services;
 using Kyanite.ViewModels.Main;
@@ -20,80 +19,31 @@ namespace Kyanite.ViewModels;
 /// </summary>
 internal partial class AppViewModel(IServiceProvider serviceProvider) : ViewModelBase
 {
+	/// <summary>
+	/// this should be called only on desktop devices
+	///
+	/// it is used in context menu of tray icon to reopen the application if it was closed but still running in background
+	/// </summary>
 	[RelayCommand]
-	public void OpenApplication()
+	public void OpenDesktopApplication()
 	{
-		var desktop = (IClassicDesktopStyleApplicationLifetime)Application.Current!.ApplicationLifetime!;
+		var desktopLifetime = GetDesktopLifetime();
 
-		if (desktop.MainWindow is not null)
+		if (desktopLifetime.MainWindow is not null)
 			return;
 
 		var shellProvider = serviceProvider.GetRequiredService<ShellViewModelProvider>();
 
-		desktop.MainWindow = new MainWindow()
+		desktopLifetime.MainWindow = new MainWindow()
 		{
 			DataContext = shellProvider.CreateOrGetShell()
 		};
-
-		desktop.MainWindow.Closed += async (_, _) =>
-		{
-			var moduleManager = serviceProvider.GetRequiredService<ModuleManager>();
-			var shellViewModelProvider = serviceProvider.GetRequiredService<ShellViewModelProvider>();
-			var databaseStackProvider = serviceProvider.GetRequiredService<DatabaseStackProvider>();
-			var appSettingsService = serviceProvider.GetRequiredService<IAppSettingsService>();
-
-			//async void: any exception thrown here (failed save, offline upload) would abort the process and lose the session
-			try
-			{
-
-				//app is not configured; close the app
-				if (databaseStackProvider.ActiveStack is null)
-				{
-					desktop.Shutdown();
-					return;
-				}
-
-				if (shellViewModelProvider.TryRetriveShellCurrentViewModel(out MainViewModel mainViewModel) &&
-					mainViewModel.SelectedModule is not null)
-					await moduleManager.SaveModule(mainViewModel.SelectedModule);
-
-				await databaseStackProvider.ActiveStack.OnWindowClosing();
-
-				moduleManager.ClearData();
-				shellProvider.DisposeShell();
-				desktop.MainWindow = null;
-			}
-			catch (Exception ex)
-			{
-				Console.Error.WriteLine($"Closing failed, window reopened: {ex}");
-
-				//window is already gone; reopen it so the user sees the error instead of a vanished app
-				desktop.MainWindow = null;
-				OpenApplication();
-
-				serviceProvider.GetRequiredService<IDialogService>()
-					.CreateBuilder()
-					.WithViewModel(new ErrorInformationViewModel(ex.Message))
-					.AddCloseButton()
-					.BuildAndShow();
-			}
-
-			await databaseStackProvider.ActiveStack.OnWindowClosing();
-
-			moduleManager.ClearData();
-			shellProvider.DisposeShell();
-
-			if (appSettingsService.CurrentAppSettings.KeepRunningInBackground)
-				desktop.MainWindow = null;
-			else
-				desktop.Shutdown();
-		};
-
-		desktop.MainWindow.Show();
+		desktopLifetime.MainWindow.Closed += OnWindowClosed;
+		desktopLifetime.MainWindow.Show();
 	}
 
 	[RelayCommand]
-	async Task CloseApplication()
+	async Task CloseDesktopApplication()
 	{
 		//save current module if any
 		var mainViewModel = serviceProvider.GetRequiredService<MainViewModel>();
@@ -109,7 +59,65 @@ internal partial class AppViewModel(IServiceProvider serviceProvider) : ViewMode
 		if (databaseStackProvider.ActiveStack is not null)
 			await databaseStackProvider.ActiveStack.OnWindowClosing();
 
-		if (Application.Current!.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-			desktop.Shutdown();
+		GetDesktopLifetime().Shutdown();
+	}
+
+	async void OnWindowClosed(object? sender, EventArgs e)
+	{
+		var desktopLifetime = GetDesktopLifetime();
+
+		var moduleManager = serviceProvider.GetRequiredService<ModuleManager>();
+		var shellViewModelProvider = serviceProvider.GetRequiredService<ShellViewModelProvider>();
+		var databaseStackProvider = serviceProvider.GetRequiredService<DatabaseStackProvider>();
+		var appSettingsService = serviceProvider.GetRequiredService<IAppSettingsService>();
+		var shellProvider = serviceProvider.GetRequiredService<ShellViewModelProvider>(); 
+
+		//async void: any exception thrown here (failed save, offline upload) would abort the process and lose the session
+		try
+		{
+			//app is not configured; close the app
+			if (databaseStackProvider.ActiveStack is null)
+			{
+				desktopLifetime.Shutdown();
+				return;
+			}
+
+			if (shellViewModelProvider.TryRetriveShellCurrentViewModel(out MainViewModel mainViewModel) &&
+				mainViewModel.SelectedModule is not null)
+				await moduleManager.SaveModule(mainViewModel.SelectedModule);
+
+			await databaseStackProvider.ActiveStack.OnWindowClosing();
+
+			moduleManager.ClearData();
+			shellProvider.DisposeShell();
+
+			if (appSettingsService.CurrentAppSettings.KeepRunningInBackground)
+				desktopLifetime.MainWindow = null;
+			else
+				desktopLifetime.Shutdown();
+		}
+		catch (Exception ex)
+		{
+			//window is already gone; reopen it so the user sees the error instead of a vanished app
+			desktopLifetime.MainWindow = null;
+			OpenDesktopApplication();
+
+			serviceProvider.GetRequiredService<IDialogService>()
+				.CreateBuilder()
+				.WithViewModel(new ErrorInformationViewModel(ex.Message))
+				.AddCloseButton()
+				.BuildAndShow();
+		}
+	}
+
+	IClassicDesktopStyleApplicationLifetime GetDesktopLifetime()
+	{
+		var currentApplication = Application.Current ?? throw new Exception("Application.Current is not available");
+		var applicationLifetime = currentApplication.ApplicationLifetime ?? throw new Exception("Application lifetime is not available");
+
+		if (applicationLifetime is not IClassicDesktopStyleApplicationLifetime desktopLifetime)
+			throw new Exception("Application lifetime is not of type IClassicDesktopStyleApplicationLifetime");
+
+		return desktopLifetime;
 	}
 }
