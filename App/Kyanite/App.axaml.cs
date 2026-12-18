@@ -38,7 +38,7 @@ public partial class App : Application
 
 		if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
 		{
-			appViewModel.OpenApplication();
+			appViewModel.OpenDesktopApplication();
 			desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
 		}
 		else if (ApplicationLifetime is IActivityApplicationLifetime singleViewFactoryApplicationLifetime)

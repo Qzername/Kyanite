@@ -1,16 +1,18 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Kyanite.Dialogs.AppSettings;
 using Kyanite.Controls.ErrorInformation;
 using Kyanite.Controls.ModulePicker;
 using Kyanite.Core.Dialogs;
+using Kyanite.Core.Logging;
+using Kyanite.Core.Services;
+using Kyanite.Dialogs.AppSettings;
+using Kyanite.Exceptions;
 using Kyanite.Modules;
 using Kyanite.Services;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
-using Kyanite.Core.Services;
 
 namespace Kyanite.ViewModels.Main;
 
@@ -21,6 +23,7 @@ internal partial class MainViewModel : ViewModelBase
 	readonly IDialogService _dialogService;
 	readonly DatabaseStackProvider _databaseStackProvider;
 	readonly IAppSettingsService _appSettingsService;
+	readonly IReportService _reportService;
 
 	[ObservableProperty] bool _isDataLoaded;
 	[ObservableProperty] bool _isPaneOpen = true;
@@ -28,7 +31,7 @@ internal partial class MainViewModel : ViewModelBase
 	public ObservableCollection<Module> AllModules { get; } = [];
 	[ObservableProperty] Module? _selectedModule;
 
-	public MainViewModel(IServiceProvider serviceProvider, ModuleManager moduleManager, IDialogService dialogService, DatabaseStackProvider databaseStackProvider, IAppSettingsService appSettingsService)
+	public MainViewModel(IServiceProvider serviceProvider, ModuleManager moduleManager, IDialogService dialogService, DatabaseStackProvider databaseStackProvider, IAppSettingsService appSettingsService, IReportService reportService)
 	{
 		AllModules.Clear();
 
@@ -37,6 +40,7 @@ internal partial class MainViewModel : ViewModelBase
 		_dialogService = dialogService;
 		_databaseStackProvider = databaseStackProvider;
 		_appSettingsService = appSettingsService;
+		_reportService = reportService;
 
 		_ = PrepareModuleManager();
 	}
@@ -121,10 +125,10 @@ internal partial class MainViewModel : ViewModelBase
 	}
 
 	[RelayCommand]
-	async Task DeleteModule(object moduleObj)
+	async Task DeleteModule(object moduleObj) //must be object because of Avalonia's command parameter binding
 	{
 		if (moduleObj is not Module module)
-			throw new Exception("Provided object is not of a module type");
+			throw new KyaniteAppException("Provided object is not of a module type");
 
 		await _moduleManager.DeleteModule(module);
 		AllModules.Replace(_moduleManager.Modules);
@@ -166,10 +170,10 @@ internal partial class MainViewModel : ViewModelBase
 			IAppSettingsService appSettingsService = _serviceProvider.GetRequiredService<IAppSettingsService>();
 
 			if (_databaseStackProvider.ActiveStack is null)
-				throw new Exception("Stackproviders Active stack is needed to be selected before module manager can be prepared");
+				throw new KyaniteAppException("Stackproviders Active stack must be selected before module manager can be prepared");
 
 			if (!_moduleManager.IsStackPrepared)
-				await _moduleManager.Prepare(_serviceProvider, _databaseStackProvider.ActiveStack, appSettingsService.CurrentAppSettings.DatabaseInformation);
+				await _moduleManager.Initialize(_serviceProvider, _databaseStackProvider.ActiveStack, appSettingsService.CurrentAppSettings.DatabaseInformation);
 
 			AllModules.Replace(_moduleManager.Modules);
 
@@ -177,10 +181,7 @@ internal partial class MainViewModel : ViewModelBase
 		}
 		catch (Exception ex)
 		{
-			_dialogService.CreateBuilder()
-				.WithViewModel(new ErrorInformationViewModel(ex.Message))
-				.AddCloseButton()
-				.BuildAndShow();
+			_reportService.Log(ex.Message, showDialogToUser: true);
 		}
 	}
 }

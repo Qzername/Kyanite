@@ -1,15 +1,27 @@
 using Dapper;
+using Kyanite.Database.Exceptions;
 using Microsoft.Data.Sqlite;
 
 namespace Kyanite.Database.Default.Local;
 
 public class LocalDataRepository : IDataRepository
 {
-	SqliteConnection? sqliteConnection;
+	SqliteConnection? _sqliteConnection;
+	SqliteConnection SqliteConnection
+	{
+		get
+		{
+			if (_sqliteConnection is null)
+				throw new KyaniteDatabaseException("SQLite connection is not initialized. Call Initialize() before using the repository.");
+
+			return _sqliteConnection;
+		}
+		set => _sqliteConnection = value;
+	}
 
 	public void Initialize(SqliteConnection sqliteConnection)
 	{
-		this.sqliteConnection = sqliteConnection;
+		SqliteConnection = sqliteConnection;
 	}
 
 	public async Task<DataInformation> AddAsync(DataInformation data, Guid moduleId)
@@ -18,9 +30,7 @@ public class LocalDataRepository : IDataRepository
             INSERT INTO ""{moduleId}"" (Id, Value)
             VALUES (@Id, @Value);";
 
-		CheckForInitialization();
-
-		await sqliteConnection.ExecuteAsync(addQuery, data);
+		await SqliteConnection.ExecuteAsync(addQuery, data);
 
 		return data;
 	}
@@ -31,9 +41,7 @@ public class LocalDataRepository : IDataRepository
             SELECT Id, Value
             FROM ""{moduleId}"";";
 
-		CheckForInitialization();
-
-		return await sqliteConnection.QueryAsync<DataInformation>(getAllQuery);
+		return await SqliteConnection.QueryAsync<DataInformation>(getAllQuery);
 	}
 
 	public async Task<DataInformation> GetSingleAsync(string dataId, Guid moduleId)
@@ -43,9 +51,7 @@ public class LocalDataRepository : IDataRepository
             FROM ""{moduleId}""
             WHERE Id = @DataId;";
 
-		CheckForInitialization();
-
-		return await sqliteConnection.QuerySingleOrDefaultAsync<DataInformation>(getSingleQuery, dataId);
+		return await SqliteConnection.QuerySingleOrDefaultAsync<DataInformation>(getSingleQuery, dataId) ?? throw new KyaniteDatabaseException("Data not found.");
 	}
 
 	public async Task<DataInformation> UpdateAsync(DataInformation data, Guid moduleId)
@@ -55,9 +61,7 @@ public class LocalDataRepository : IDataRepository
             SET Value = @Value
             WHERE Id = @Id;";
 
-		CheckForInitialization();
-
-		await sqliteConnection.ExecuteAsync(updateQuery, data);
+		await SqliteConnection.ExecuteAsync(updateQuery, data);
 		return data;
 	}
 
@@ -67,14 +71,6 @@ public class LocalDataRepository : IDataRepository
             DELETE FROM ""{moduleId}""
             WHERE Id = @DataId;";
 
-		CheckForInitialization();
-
-		return sqliteConnection.ExecuteAsync(deleteQuery, dataId);
-	}
-
-	void CheckForInitialization()
-	{
-		if (sqliteConnection is null)
-			throw new Exception("SQLite connection is not initialized. Call Initialize() before using the repository.");
+		return SqliteConnection.ExecuteAsync(deleteQuery, dataId);
 	}
 }

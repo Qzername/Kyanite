@@ -1,7 +1,5 @@
-using System;
-
 namespace Kyanite.Exceptions;
 
-internal class ActiveStackNotInitializedExpection : Exception
+internal class ActiveStackNotInitializedExpection : KyaniteAppException
 {
 }
