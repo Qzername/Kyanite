@@ -2,7 +2,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
-using Avalonia.Media;
 using Avalonia.Styling;
 using Kyanite.Core.Services;
 using Kyanite.Services;
@@ -19,12 +18,6 @@ public partial class App : Application
 	public override void Initialize()
 	{
 		AvaloniaXamlLoader.Load(this);
-
-		// Force dark theme
-		Application.Current!.RequestedThemeVariant = ThemeVariant.Dark;
-
-		// override font for PleasantUI library
-		PleasantSettings.Current!.Font = (FontFamily)Resources["Unbounded"]!;
 	}
 
 	public override void OnFrameworkInitializationCompleted()
