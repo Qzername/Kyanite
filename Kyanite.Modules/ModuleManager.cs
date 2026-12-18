@@ -20,7 +20,7 @@ public class ModuleManager()
 	DatabaseStack? databaseStack;
 	Dictionary<string, string> databaseStackData = [];
 
-	public async Task Prepare(IServiceProvider serviceProvider, DatabaseStack databaseStack, Dictionary<string, string> databaseStackData)
+	public async Task Initialize(IServiceProvider serviceProvider, DatabaseStack databaseStack, Dictionary<string, string> databaseStackData)
 	{
 		_serviceProvider = serviceProvider;
 		this.databaseStack = databaseStack;
@@ -35,12 +35,12 @@ public class ModuleManager()
 	public async Task<Module> CreateModule(string name, string type)
 	{
 		if (databaseStack is null)
-			throw new Exception("Module manager needs to be prepared before usage");
+			throw new KyaniteModuleException("Module manager needs to be prepared before usage");
 
 		type = type.Replace("ViewModel", string.Empty);
 
 		if (!ModuleTypes.TryGetValue(type, out Type? value))
-			throw new Exception($"Wrong module name: {type}, module is not registered in ModuleManager");
+			throw new KyaniteModuleException($"Wrong module name: {type}, module is not registered in ModuleManager");
 
 		var addedModule = await databaseStack.ModuleRepository.AddAsync(new ModuleInformation()
 		{
@@ -66,7 +66,7 @@ public class ModuleManager()
 	public async Task LoadModule(Module module)
 	{
 		if (databaseStack is null)
-			throw new Exception("Module manager needs to be prepared before usage");
+			throw new KyaniteModuleException("Module manager needs to be prepared before usage");
 
 		var data = await databaseStack.DataRepository.GetAllAsync(module.ModuleId);
 
@@ -104,7 +104,7 @@ public class ModuleManager()
 	public async Task SaveModule(Module module)
 	{
 		if (databaseStack is null)
-			throw new Exception("Module manager needs to be prepared before usage");
+			throw new KyaniteModuleException("Module manager needs to be prepared before usage");
 
 		var fields = module.GetType().GetFields(BindingFlags.NonPublic | BindingFlags.Instance);
 		var synchronizableFields = fields.Where(p => p.GetCustomAttributes(typeof(SynchronizeAttribute), true).Length > 0);
@@ -127,10 +127,10 @@ public class ModuleManager()
 	public async Task DeleteModule(Module module)
 	{
 		if (databaseStack is null)
-			throw new Exception("Module manager needs to be prepared before usage");
+			throw new KyaniteModuleException("Module manager needs to be prepared before usage");
 
 		if (!modules.Contains(module))
-			throw new Exception("Module not found");
+			throw new KyaniteModuleException("Module not found");
 
 		await databaseStack.ModuleRepository.DeleteAsync(module.ModuleId);
 		modules.Remove(module);
@@ -161,10 +161,10 @@ public class ModuleManager()
 	async Task LoadSavedModulesFromDatabase()
 	{
 		if (databaseStack is null)
-			throw new Exception("Module manager needs to be prepared before usage");
+			throw new KyaniteModuleException("Module manager needs to be initialized before usage");
 
 		if (!await databaseStack.Prepare(databaseStackData))
-			throw new Exception("Failed to prepare database stack");
+			throw new KyaniteModuleException("Failed to prepare database stack");
 
 		var moduleInformations = await databaseStack.ModuleRepository.GetAllAsync();
 
@@ -175,10 +175,18 @@ public class ModuleManager()
 	Module ConvertInformationToModule(ModuleInformation moduleInformation)
 	{
 		if (_serviceProvider is null)
-			throw new Exception("Service provider is not available");
+			throw new KyaniteModuleException("Service provider is not available");
 
-		var moduleType = ModuleTypes[moduleInformation.Type] ?? throw new Exception("Module type does not exist in ModuleManager registry");
-		var instance = NativeActivator.CreateInstance(moduleType, _serviceProvider, moduleInformation) ?? throw new Exception("Something went wrong with creating module instance");
+		var moduleType = ModuleTypes[moduleInformation.Type];
+
+		if(moduleType is null)
+			throw new KyaniteModuleException("Module type does not exist in ModuleManager registry");
+
+		var instance = NativeActivator.CreateInstance(moduleType, _serviceProvider, moduleInformation);
+
+		if(instance is null)
+			throw new KyaniteModuleException("Failed to create module instance");
+
 		return (Module)instance;
 	}
 

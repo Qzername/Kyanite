@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using Kyanite.Controls.ErrorInformation;
 using Kyanite.Core.Dialogs;
 using Kyanite.Core.Services;
+using Kyanite.Exceptions;
 using Kyanite.Modules;
 using Kyanite.Services;
 using Kyanite.ViewModels.Main;
@@ -112,11 +113,11 @@ internal partial class AppViewModel(IServiceProvider serviceProvider) : ViewMode
 
 	IClassicDesktopStyleApplicationLifetime GetDesktopLifetime()
 	{
-		var currentApplication = Application.Current ?? throw new Exception("Application.Current is not available");
-		var applicationLifetime = currentApplication.ApplicationLifetime ?? throw new Exception("Application lifetime is not available");
+		var currentApplication = Application.Current ?? throw new KyaniteAppException("Application.Current is not available");
+		var applicationLifetime = currentApplication.ApplicationLifetime ?? throw new KyaniteAppException("Application lifetime is not available");
 
 		if (applicationLifetime is not IClassicDesktopStyleApplicationLifetime desktopLifetime)
-			throw new Exception("Application lifetime is not of type IClassicDesktopStyleApplicationLifetime");
+			throw new KyaniteAppException("Application lifetime is not of type IClassicDesktopStyleApplicationLifetime");
 
 		return desktopLifetime;
 	}

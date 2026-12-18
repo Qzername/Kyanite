@@ -11,6 +11,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 using Kyanite.Core.Services;
+using Kyanite.Exceptions;
 
 namespace Kyanite.ViewModels.Main;
 
@@ -121,10 +122,10 @@ internal partial class MainViewModel : ViewModelBase
 	}
 
 	[RelayCommand]
-	async Task DeleteModule(object moduleObj)
+	async Task DeleteModule(object moduleObj) //must be object because of Avalonia's command parameter binding
 	{
 		if (moduleObj is not Module module)
-			throw new Exception("Provided object is not of a module type");
+			throw new KyaniteAppException("Provided object is not of a module type");
 
 		await _moduleManager.DeleteModule(module);
 		AllModules.Replace(_moduleManager.Modules);
@@ -166,10 +167,10 @@ internal partial class MainViewModel : ViewModelBase
 			IAppSettingsService appSettingsService = _serviceProvider.GetRequiredService<IAppSettingsService>();
 
 			if (_databaseStackProvider.ActiveStack is null)
-				throw new Exception("Stackproviders Active stack is needed to be selected before module manager can be prepared");
+				throw new KyaniteAppException("Stackproviders Active stack must be selected before module manager can be prepared");
 
 			if (!_moduleManager.IsStackPrepared)
-				await _moduleManager.Prepare(_serviceProvider, _databaseStackProvider.ActiveStack, appSettingsService.CurrentAppSettings.DatabaseInformation);
+				await _moduleManager.Initialize(_serviceProvider, _databaseStackProvider.ActiveStack, appSettingsService.CurrentAppSettings.DatabaseInformation);
 
 			AllModules.Replace(_moduleManager.Modules);
 

@@ -1,5 +1,6 @@
 using Kyanite.Core.Services;
 using Kyanite.Database.Default.Local;
+using Kyanite.Database.Exceptions;
 using System.Text.Json;
 
 namespace Kyanite.Database.Default.GoogleDrive;
@@ -20,7 +21,7 @@ public class GoogleDriveDatabaseStack : LocalDatabaseStack
 	public override async Task<bool> Prepare(Dictionary<string, string> data)
 	{
 		if (!data.TryGetValue("Link", out string? value))
-			throw new Exception("Stack does not contain necessary data to initialize");
+			throw new KyaniteDatabaseException("Stack does not contain necessary data to initialize");
 
 		_apiLink = value;
 

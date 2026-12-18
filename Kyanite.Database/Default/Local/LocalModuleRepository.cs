@@ -1,15 +1,27 @@
 using Dapper;
+using Kyanite.Database.Exceptions;
 using Microsoft.Data.Sqlite;
 
 namespace Kyanite.Database.Default.Local;
 
 public class LocalModuleRepository : IModuleRepository
 {
-	SqliteConnection? sqliteConnection;
+	SqliteConnection? _sqliteConnection;
+	SqliteConnection SqliteConnection
+	{
+		get
+		{
+			if (_sqliteConnection is null)
+				throw new KyaniteDatabaseException("SQLite connection is not initialized. Call Initialize() before using the repository.");
+
+			return _sqliteConnection;
+		}
+		set => _sqliteConnection = value;
+	}
 
 	public void Initialize(SqliteConnection sqliteConnection)
 	{
-		this.sqliteConnection = sqliteConnection;
+		SqliteConnection = sqliteConnection;
 	}
 
 	public async Task<ModuleInformation> AddAsync(ModuleInformation module)
@@ -17,8 +29,6 @@ public class LocalModuleRepository : IModuleRepository
 		const string insertQuery = @"
             INSERT INTO Modules (Id, Name, Type)
             VALUES (@Id, @Name, @Type);";
-
-		CheckForInitialization();
 
 		var moduleWithId = module with { Id = Guid.NewGuid() };
 
@@ -28,26 +38,22 @@ public class LocalModuleRepository : IModuleRepository
             Value TEXT NOT NULL
         );";
 
-		await sqliteConnection.ExecuteAsync(insertQuery, moduleWithId);
-		await sqliteConnection.ExecuteAsync(createModuleTableQuery, moduleWithId);
+		await SqliteConnection.ExecuteAsync(insertQuery, moduleWithId);
+		await SqliteConnection.ExecuteAsync(createModuleTableQuery, moduleWithId);
 
 		return moduleWithId;
 	}
 
 	public async Task<IEnumerable<ModuleInformation>> GetAllAsync()
 	{
-		CheckForInitialization();
-
-		var modules = await sqliteConnection.QueryAsync<ModuleInformation>("SELECT * FROM Modules;");
+		var modules = await SqliteConnection.QueryAsync<ModuleInformation>("SELECT * FROM Modules;");
 
 		return modules;
 	}
 
 	public async Task<ModuleInformation> GetSingleAsync(Guid id)
 	{
-		CheckForInitialization();
-
-		var module = await sqliteConnection.QuerySingleAsync<ModuleInformation>("SELECT * FROM Modules WHERE Id = @Id;", new { Id = id });
+		var module = await SqliteConnection.QuerySingleAsync<ModuleInformation>("SELECT * FROM Modules WHERE Id = @Id;", new { Id = id });
 
 		return module;
 	}
@@ -59,9 +65,7 @@ public class LocalModuleRepository : IModuleRepository
             SET Name = @Name, Type = @Type
             WHERE Id = @Id;";
 
-		CheckForInitialization();
-
-		await sqliteConnection.ExecuteAsync(updateQuery, module);
+		await SqliteConnection.ExecuteAsync(updateQuery, module);
 
 		return module;
 	}
@@ -72,14 +76,6 @@ public class LocalModuleRepository : IModuleRepository
             DELETE FROM Modules
             WHERE Id = @id;";
 
-		CheckForInitialization();
-
-		await sqliteConnection.ExecuteAsync(deleteQuery, new { id });
-	}
-
-	void CheckForInitialization()
-	{
-		if (sqliteConnection is null)
-			throw new Exception("SQLite connection is not initialized. Call Initialize() before using the repository.");
+		await SqliteConnection.ExecuteAsync(deleteQuery, new { id });
 	}
 }
