@@ -1,10 +1,10 @@
-<UserControl xmlns="https://github.com/avaloniaui"
-	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-	xmlns:vm="using:Kyanite.Modules.Default.Kanban"
-	xmlns:views="using:Kyanite.Modules.Default.Kanban"
-	x:Class="Kyanite.Modules.Default.Kanban.KanbanTaskView"
-	x:DataType="vm:Item"
-	ClipToBounds="False">
+﻿<UserControl x:Class="Kyanite.Modules.Default.Kanban.KanbanTaskView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:Kyanite.Modules.Default.Kanban"
+             xmlns:vm="using:Kyanite.Modules.Default.Kanban"
+             ClipToBounds="False"
+             x:DataType="vm:Item">
 
 	<UserControl.Styles>
 		<Style Selector="UserControl">
@@ -16,16 +16,16 @@
 		</Style>
 	</UserControl.Styles>
 
-	<Border Background="{DynamicResource SurfaceRaised}"
-		CornerRadius="8"
-		Padding="10"
-		Margin="0,0,0,8"
-		PointerPressed="Task_PointerPressed">
+	<Border Margin="0,0,0,8"
+	        Padding="10"
+	        CornerRadius="8"
+	        Background="{DynamicResource SurfaceRaised}"
+	        PointerPressed="Task_PointerPressed">
 		<Border.ContextMenu>
 			<ContextMenu>
 				<MenuItem Header="Remove"
-					Command="{Binding $parent[ItemsControl].DataContext.RemoveTaskCommand}"
-					CommandParameter="{Binding}" />
+				          Command="{Binding $parent[ItemsControl].DataContext.RemoveTaskCommand}"
+				          CommandParameter="{Binding}" />
 			</ContextMenu>
 		</Border.ContextMenu>
 		<Border.Styles>
@@ -33,9 +33,9 @@
 				<Setter Property="RenderTransform" Value="scale(1)" />
 				<Setter Property="Transitions">
 					<Transitions>
-						<TransformOperationsTransition Property="RenderTransform"
-							Duration="0:0:0.2"
-							Easing="CubicEaseOut" />
+						<TransformOperationsTransition Duration="0:0:0.2"
+						                               Easing="CubicEaseOut"
+						                               Property="RenderTransform" />
 					</Transitions>
 				</Setter>
 			</Style>
@@ -45,18 +45,18 @@
 			</Style>
 		</Border.Styles>
 
-		<StackPanel Spacing="2" VerticalAlignment="Center">
+		<StackPanel VerticalAlignment="Center" Spacing="2">
 			<TextBlock FontFamily="{DynamicResource FontSans}"
-				FontSize="13"
-				Foreground="{DynamicResource Foreground}"
-				Text="{Binding Name}"
-				TextWrapping="Wrap" />
+			           FontSize="13"
+			           Foreground="{DynamicResource Foreground}"
+			           Text="{Binding Name}"
+			           TextWrapping="Wrap" />
 			<TextBlock FontFamily="{DynamicResource FontSans}"
-				FontSize="11"
-				Foreground="{DynamicResource MutedForeground}"
-				IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-				Text="{Binding Description}"
-				TextWrapping="Wrap" />
+			           FontSize="11"
+			           Foreground="{DynamicResource MutedForeground}"
+			           IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+			           Text="{Binding Description}"
+			           TextWrapping="Wrap" />
 		</StackPanel>
 	</Border>
 </UserControl>
