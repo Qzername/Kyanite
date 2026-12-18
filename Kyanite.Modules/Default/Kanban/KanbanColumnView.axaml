@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:vm="using:Kyanite.Modules.Default.Kanban"
+	xmlns:views="using:Kyanite.Modules.Default.Kanban"
+	x:Class="Kyanite.Modules.Default.Kanban.KanbanColumnView"
+	x:DataType="vm:KanbanColumnViewModel">
+
+	<Border Margin="5"
+		Padding="5"
+		Background="DimGray"
+		DragDrop.AllowDrop="True">
+
+		<StackPanel>
+			<TextBlock Margin="5"
+				FontWeight="Bold"
+				Text="{Binding Name}" />
+
+			<ItemsControl ItemsSource="{Binding Items}">
+				<ItemsControl.ItemTemplate>
+					<DataTemplate>
+						<views:KanbanTaskView />
+					</DataTemplate>
+				</ItemsControl.ItemTemplate>
+			</ItemsControl>
+
+			<DockPanel>
+				<Button Content="Add"
+					DockPanel.Dock="Right"
+					Command="{Binding AddTaskCommand}" />
+				<TextBox PlaceholderText="Enter task name..." Text="{Binding NewItemName}" />
+			</DockPanel>
+
+		</StackPanel>
+	</Border>
+
+
+</UserControl>

@@ -1,8 +1,9 @@
-﻿<UserControl x:Class="Kyanite.Modules.Default.Kanban.KanbanView"
+<UserControl x:Class="Kyanite.Modules.Default.Kanban.KanbanView"
              xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:views="using:Kyanite.Modules.Default.Kanban"
              d:DesignHeight="450"
              d:DesignWidth="800"
              mc:Ignorable="d">
@@ -18,53 +19,15 @@
 
 				<ItemsControl.ItemTemplate>
 					<DataTemplate>
-						<Border Margin="5"
-						        Padding="5"
-						        Background="DimGray"
-						        DragDrop.AllowDrop="True">
-
-							<StackPanel>
-								<TextBlock Margin="5"
-								           FontWeight="Bold"
-								           Text="{Binding Name}" />
-
-								<ItemsControl ItemsSource="{Binding Items}">
-									<ItemsControl.ItemTemplate>
-										<DataTemplate>
-											<Border Margin="5"
-											        Padding="5"
-											        Background="Gray"
-											        BorderBrush="Red"
-											        BorderThickness="1"
-											        PointerPressed="Task_PointerPressed">
-												<StackPanel>
-													<TextBlock Text="{Binding Name}" />
-													<TextBlock Text="{Binding Description}" />
-												</StackPanel>
-											</Border>
-										</DataTemplate>
-									</ItemsControl.ItemTemplate>
-								</ItemsControl>
-
-								<DockPanel>
-									<Button Content="Add"
-									        DockPanel.Dock="Right"
-									        Command="{Binding AddTaskCommand}" />
-									<TextBox PlaceholderText="Enter task name..." Text="{Binding NewItemName}" />
-								</DockPanel>
-
-							</StackPanel>
-						</Border>
+						<views:KanbanColumnView />
 					</DataTemplate>
 				</ItemsControl.ItemTemplate>
 			</ItemsControl>
 
-			<StackPanel Orientation="Horizontal">
-				<TextBox Width="150"
-				         PlaceholderText="Enter column name..."
-				         Text="{Binding NewColumnName}" />
-				<Button Content="Add" Command="{Binding AddColumnCommand}" />
-			</StackPanel>
+			<Button Margin="5"
+			        VerticalAlignment="Top"
+			        Content="Add column"
+			        Command="{Binding AddColumnCommand}" />
 		</StackPanel>
 	</ScrollViewer>
 </UserControl>

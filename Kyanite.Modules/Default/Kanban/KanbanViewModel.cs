@@ -1,25 +1,40 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Kyanite.Database;
+using Kyanite.Core.Dialogs;
+using Kyanite.Modules.Default.Kanban.Dialogs;
 using System.Collections.ObjectModel;
 
 namespace Kyanite.Modules.Default.Kanban;
 
-internal partial class KanbanViewModel(ModuleInformation moduleInformation) : Module(moduleInformation)
+internal partial class KanbanViewModel(ModuleInformation moduleInformation, IDialogService dialogService) : Module(moduleInformation)
 {
-	[Synchronize] ObservableCollection<ColumnViewModel> _columns = [];
-	public ObservableCollection<ColumnViewModel> Columns => _columns;
+	readonly IDialogService _dialogService = dialogService;
 
-	[ObservableProperty] string _newColumnName = string.Empty;
+	[Synchronize] ObservableCollection<KanbanColumnViewModel> _columns = [];
+	public ObservableCollection<KanbanColumnViewModel> Columns => _columns;
 
 	[RelayCommand]
 	void AddColumn()
 	{
-		_columns.Add(new ColumnViewModel()
-		{
-			Name = NewColumnName
-		});
+		_dialogService.CreateBuilder()
+			.WithTitle("Add column")
+			.WithSize(DialogSize.Responsive())
+			.WithViewModel(new AddKanbanColumnViewModel())
+			.AddCloseButton("Cancel")
+			.AddButton("Add", OnAddColumnDialogClosed)
+			.BuildAndShow();
+	}
 
-		NewColumnName = string.Empty;
+	void OnAddColumnDialogClosed(Dialog dialog)
+	{
+		if (dialog.ViewModel is not AddKanbanColumnViewModel vm ||
+			string.IsNullOrWhiteSpace(vm.Name))
+			return;
+
+		_columns.Add(new KanbanColumnViewModel()
+		{
+			Name = vm.Name.Trim()
+		});
 	}
 }
