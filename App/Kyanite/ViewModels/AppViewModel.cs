@@ -3,6 +3,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using CommunityToolkit.Mvvm.Input;
 using Kyanite.Controls.ErrorInformation;
 using Kyanite.Core.Dialogs;
+using Kyanite.Core.Logging;
 using Kyanite.Core.Services;
 using Kyanite.Exceptions;
 using Kyanite.Modules;
@@ -103,11 +104,9 @@ internal partial class AppViewModel(IServiceProvider serviceProvider) : ViewMode
 			desktopLifetime.MainWindow = null;
 			OpenDesktopApplication();
 
-			serviceProvider.GetRequiredService<IDialogService>()
-				.CreateBuilder()
-				.WithViewModel(new ErrorInformationViewModel(ex.Message))
-				.AddCloseButton()
-				.BuildAndShow();
+			serviceProvider
+				.GetRequiredService<IReportService>()
+				.Log(ex.Message, showDialogToUser: true);
 		}
 	}
 

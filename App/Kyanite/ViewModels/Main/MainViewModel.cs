@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using Kyanite.Controls.ErrorInformation;
 using Kyanite.Controls.ModulePicker;
 using Kyanite.Core.Dialogs;
+using Kyanite.Core.Logging;
 using Kyanite.Core.Services;
 using Kyanite.Dialogs.AppSettings;
 using Kyanite.Exceptions;
@@ -22,6 +23,7 @@ internal partial class MainViewModel : ViewModelBase
 	readonly IDialogService _dialogService;
 	readonly DatabaseStackProvider _databaseStackProvider;
 	readonly IAppSettingsService _appSettingsService;
+	readonly IReportService _reportService;
 
 	[ObservableProperty] bool _isDataLoaded;
 	[ObservableProperty] bool _isPaneOpen = true;
@@ -29,7 +31,7 @@ internal partial class MainViewModel : ViewModelBase
 	public ObservableCollection<Module> AllModules { get; } = [];
 	[ObservableProperty] Module? _selectedModule;
 
-	public MainViewModel(IServiceProvider serviceProvider, ModuleManager moduleManager, IDialogService dialogService, DatabaseStackProvider databaseStackProvider, IAppSettingsService appSettingsService)
+	public MainViewModel(IServiceProvider serviceProvider, ModuleManager moduleManager, IDialogService dialogService, DatabaseStackProvider databaseStackProvider, IAppSettingsService appSettingsService, IReportService reportService)
 	{
 		AllModules.Clear();
 
@@ -38,6 +40,7 @@ internal partial class MainViewModel : ViewModelBase
 		_dialogService = dialogService;
 		_databaseStackProvider = databaseStackProvider;
 		_appSettingsService = appSettingsService;
+		_reportService = reportService;
 
 		_ = PrepareModuleManager();
 	}
@@ -178,10 +181,7 @@ internal partial class MainViewModel : ViewModelBase
 		}
 		catch (Exception ex)
 		{
-			_dialogService.CreateBuilder()
-				.WithViewModel(new ErrorInformationViewModel(ex.Message))
-				.AddCloseButton()
-				.BuildAndShow();
+			_reportService.Log(ex.Message, showDialogToUser: true);
 		}
 	}
 }
