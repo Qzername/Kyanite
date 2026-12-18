@@ -8,24 +8,25 @@
              d:DesignWidth="800"
              mc:Ignorable="d">
 
-	<ScrollViewer HorizontalScrollBarVisibility="Visible" VerticalScrollBarVisibility="Hidden">
-		<StackPanel Orientation="Horizontal">
+	<ScrollViewer Padding="12"
+	              HorizontalScrollBarVisibility="Auto"
+	              VerticalScrollBarVisibility="Disabled">
+		<StackPanel Orientation="Horizontal" Spacing="12">
 			<ItemsControl ItemsSource="{Binding Columns}">
 				<ItemsControl.ItemsPanel>
 					<ItemsPanelTemplate>
-						<StackPanel Orientation="Horizontal" />
+						<StackPanel Orientation="Horizontal" Spacing="12" />
 					</ItemsPanelTemplate>
 				</ItemsControl.ItemsPanel>
 
 				<ItemsControl.ItemTemplate>
 					<DataTemplate>
-						<views:KanbanColumnView />
+						<views:KanbanColumnView Width="280" />
 					</DataTemplate>
 				</ItemsControl.ItemTemplate>
 			</ItemsControl>
 
-			<Button Margin="5"
-			        VerticalAlignment="Top"
+			<Button VerticalAlignment="Top"
 			        Content="Add column"
 			        Command="{Binding AddColumnCommand}" />
 		</StackPanel>

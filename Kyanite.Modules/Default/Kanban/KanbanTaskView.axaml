@@ -1,19 +1,64 @@
 <UserControl xmlns="https://github.com/avaloniaui"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:vm="using:Kyanite.Modules.Default.Kanban"
+	xmlns:views="using:Kyanite.Modules.Default.Kanban"
 	x:Class="Kyanite.Modules.Default.Kanban.KanbanTaskView"
-	x:DataType="vm:Item">
+	x:DataType="vm:Item"
+	ClipToBounds="False">
 
-	<Border Margin="5"
-		Padding="5"
-		Background="Gray"
-		BorderBrush="Red"
-		BorderThickness="1"
+	<UserControl.Styles>
+		<Style Selector="UserControl">
+			<Setter Property="ZIndex" Value="0" />
+		</Style>
+
+		<Style Selector="UserControl:pointerover">
+			<Setter Property="ZIndex" Value="10" />
+		</Style>
+	</UserControl.Styles>
+
+	<Border Background="{DynamicResource SurfaceRaised}"
+		CornerRadius="8"
+		Padding="10"
+		Margin="0,0,0,8"
 		PointerPressed="Task_PointerPressed">
-		<StackPanel>
-			<TextBlock Text="{Binding Name}" />
-			<TextBlock Text="{Binding Description}" />
-		</StackPanel>
-	</Border>
+		<Border.Styles>
+			<Style Selector="Border">
+				<Setter Property="RenderTransform" Value="scale(1)" />
+				<Setter Property="Transitions">
+					<Transitions>
+						<TransformOperationsTransition Property="RenderTransform"
+							Duration="0:0:0.2"
+							Easing="CubicEaseOut" />
+					</Transitions>
+				</Setter>
+			</Style>
 
+			<Style Selector="Border:pointerover">
+				<Setter Property="RenderTransform" Value="scale(1.05)" />
+			</Style>
+		</Border.Styles>
+
+		<Grid ColumnDefinitions="*,Auto">
+			<StackPanel Spacing="2">
+				<TextBlock FontFamily="{DynamicResource FontSans}"
+					FontSize="13"
+					Foreground="{DynamicResource Foreground}"
+					Text="{Binding Name}"
+					TextWrapping="Wrap" />
+				<TextBlock FontFamily="{DynamicResource FontSans}"
+					FontSize="11"
+					Foreground="{DynamicResource MutedForeground}"
+					Text="{Binding Description}"
+					TextWrapping="Wrap" />
+			</StackPanel>
+
+			<Button Grid.Column="1"
+				Classes="ghost icon xs"
+				Margin="8,0,0,0"
+				VerticalAlignment="Top"
+				Content="×"
+				Command="{Binding $parent[ItemsControl].DataContext.RemoveTaskCommand}"
+				CommandParameter="{Binding}" />
+		</Grid>
+	</Border>
 </UserControl>

@@ -10,16 +10,40 @@ internal partial class KanbanColumnViewModel : ObservableObject
 	public ObservableCollection<Item> Items { get; set; } = [];
 
 	[ObservableProperty] string _newItemName = string.Empty;
+	[ObservableProperty] bool _isCreatingTask;
+
+	[RelayCommand]
+	void ShowTaskInput()
+	{
+		IsCreatingTask = true;
+	}
+
+	[RelayCommand]
+	void CancelTaskInput()
+	{
+		NewItemName = string.Empty;
+		IsCreatingTask = false;
+	}
 
 	[RelayCommand]
 	void AddTask()
 	{
-		Items.Add(new Item()
+		if (!string.IsNullOrWhiteSpace(NewItemName))
 		{
-			Name = NewItemName,
-			Description = "desc"
-		});
+			Items.Add(new Item()
+			{
+				Name = NewItemName.Trim(),
+				Description = "desc"
+			});
+		}
 
 		NewItemName = string.Empty;
+		IsCreatingTask = false;
+	}
+
+	[RelayCommand]
+	void RemoveTask(Item item)
+	{
+		Items.Remove(item);
 	}
 }

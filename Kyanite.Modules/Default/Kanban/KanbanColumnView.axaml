@@ -3,35 +3,64 @@
 	xmlns:vm="using:Kyanite.Modules.Default.Kanban"
 	xmlns:views="using:Kyanite.Modules.Default.Kanban"
 	x:Class="Kyanite.Modules.Default.Kanban.KanbanColumnView"
-	x:DataType="vm:KanbanColumnViewModel">
+	x:DataType="vm:KanbanColumnViewModel"
+	ClipToBounds="False">
 
-	<Border Margin="5"
-		Padding="5"
-		Background="DimGray"
+	<Border Background="{DynamicResource Surface}"
+		CornerRadius="12"
 		DragDrop.AllowDrop="True">
 
-		<StackPanel>
-			<TextBlock Margin="5"
+		<Grid RowDefinitions="Auto,*,Auto">
+			<TextBlock Margin="12,12,12,12"
+				FontFamily="{DynamicResource FontSans}"
+				FontSize="16"
 				FontWeight="Bold"
-				Text="{Binding Name}" />
+				Foreground="{DynamicResource Foreground}"
+				Text="{Binding Name}"
+				TextWrapping="Wrap" />
 
-			<ItemsControl ItemsSource="{Binding Items}">
-				<ItemsControl.ItemTemplate>
-					<DataTemplate>
-						<views:KanbanTaskView />
-					</DataTemplate>
-				</ItemsControl.ItemTemplate>
-			</ItemsControl>
+			<Border Grid.Row="1"
+				Margin="0,0"
+				ClipToBounds="True">
+				<ScrollViewer Padding="12,4"
+					HorizontalScrollBarVisibility="Disabled"
+					VerticalScrollBarVisibility="Auto">
+					<ItemsControl ItemsSource="{Binding Items}"
+						ClipToBounds="False">
+						<ItemsControl.ItemTemplate>
+							<DataTemplate>
+								<views:KanbanTaskView />
+							</DataTemplate>
+						</ItemsControl.ItemTemplate>
+					</ItemsControl>
+				</ScrollViewer>
+			</Border>
 
-			<DockPanel>
-				<Button Content="Add"
-					DockPanel.Dock="Right"
+			<Button Grid.Row="2"
+				Margin="12,8,12,12"
+				Height="32"
+				HorizontalAlignment="Stretch"
+				HorizontalContentAlignment="Center"
+				VerticalContentAlignment="Center"
+				Background="{DynamicResource SurfaceRaised}"
+				Foreground="{DynamicResource Foreground}"
+				Content="+"
+				Command="{Binding ShowTaskInputCommand}"
+				IsVisible="{Binding !IsCreatingTask}" />
+
+			<Grid Grid.Row="2"
+				Margin="12,8,12,12"
+				ColumnDefinitions="*,Auto"
+				IsVisible="{Binding IsCreatingTask}">
+				<TextBox Grid.Column="0"
+					PlaceholderText="New task..."
+					Text="{Binding NewItemName, Mode=TwoWay}" />
+				<Button Grid.Column="1"
+					Classes="icon"
+					Margin="8,0,0,0"
+					Content="✓"
 					Command="{Binding AddTaskCommand}" />
-				<TextBox PlaceholderText="Enter task name..." Text="{Binding NewItemName}" />
-			</DockPanel>
-
-		</StackPanel>
+			</Grid>
+		</Grid>
 	</Border>
-
-
 </UserControl>
