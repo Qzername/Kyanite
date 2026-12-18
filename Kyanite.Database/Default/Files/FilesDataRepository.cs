@@ -18,8 +18,6 @@ public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable
 			return data;
 		}
 
-		// TODO: settings in todo files should be null if not overriden
-
 		var values = ReadJson(path);
 		values["type"] = JsonSerializer.SerializeToElement(module.Type);
 		values[GetKey(data.Id)] = JsonElement.Parse(data.Value);

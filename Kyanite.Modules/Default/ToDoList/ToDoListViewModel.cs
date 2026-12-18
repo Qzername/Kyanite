@@ -15,8 +15,8 @@ internal partial class ToDoListViewModel : Module
 	readonly IAppSettingsService _appSettingsService;
 	readonly DispatcherTimer _overdueCheckTimer;
 
-	[Synchronize] ToDoSettings _settings = new();
-	public ToDoSettings Settings => _settings;
+	[Synchronize] ToDoSettings? _settings;
+	public ToDoSettings? Settings => _settings;
 
 	[Synchronize] ObservableCollection<ToDoElement> _toDoElements = new();
 	public ObservableCollection<ToDoElement> ToDoElements => _toDoElements;
@@ -62,9 +62,9 @@ internal partial class ToDoListViewModel : Module
 		};
 	}
 
-	bool EnableNotifications => Settings.OverrideGlobalNotifications ? Settings.EnableNotifications : _appSettingsService.CurrentAppSettings.EnableNotifications;
-	bool NotifyOnOverdue => Settings.OverrideGlobalNotifications ? Settings.NotifyOnOverdue : _appSettingsService.CurrentAppSettings.NotifyOnOverdue;
-	int DueSoonThresholdMinutes => Settings.OverrideGlobalNotifications ? Settings.DueSoonThresholdMinutes : _appSettingsService.CurrentAppSettings.DueSoonThresholdMinutes;
+	bool EnableNotifications => _settings?.EnableNotifications ?? _appSettingsService.CurrentAppSettings.EnableNotifications;
+	bool NotifyOnOverdue => _settings?.NotifyOnOverdue ?? _appSettingsService.CurrentAppSettings.NotifyOnOverdue;
+	int DueSoonThresholdMinutes => _settings?.DueSoonThresholdMinutes ?? _appSettingsService.CurrentAppSettings.DueSoonThresholdMinutes;
 
 	[RelayCommand]
 	void OpenSettingsDialog()
@@ -72,7 +72,7 @@ internal partial class ToDoListViewModel : Module
 		_dialogService.CreateBuilder()
 			.WithTitle("To-Do Settings")
 			.WithSize(DialogSize.Responsive())
-			.WithViewModel(new ToDoSettingsViewModel(Settings))
+			.WithViewModel(new ToDoSettingsViewModel(Settings, _appSettingsService.CurrentAppSettings))
 			.AddButton("Save", OnSettingsDialogClosed)
 			.BuildAndShow();
 	}
@@ -117,10 +117,17 @@ internal partial class ToDoListViewModel : Module
 	{
 		if (dialog.ViewModel is not ToDoSettingsViewModel vm)
 			return;
-		Settings.OverrideGlobalNotifications = vm.OverrideGlobalNotifications;
-		Settings.EnableNotifications = vm.EnableNotifications;
-		Settings.NotifyOnOverdue = vm.NotifyOnOverdue;
-		Settings.DueSoonThresholdMinutes = vm.DueSoonThresholdMinutes;
+
+		_settings = vm.OverrideGlobalNotifications
+			? new ToDoSettings
+			{
+				EnableNotifications = vm.EnableNotifications,
+				NotifyOnOverdue = vm.NotifyOnOverdue,
+				DueSoonThresholdMinutes = vm.DueSoonThresholdMinutes
+			}
+			: null;
+
+		OnPropertyChanged(nameof(Settings));
 	}
 
 	void OnAddDialogClosed(Dialog dialog)
