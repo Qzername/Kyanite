@@ -45,7 +45,6 @@ internal partial class AppViewModel(IServiceProvider serviceProvider) : ViewMode
 			//async void: any exception thrown here (failed save, offline upload) would abort the process and lose the session
 			try
 			{
-
 				//app is not configured; close the app
 				if (databaseStackProvider.ActiveStack is null)
 				{

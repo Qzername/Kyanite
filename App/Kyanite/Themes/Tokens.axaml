@@ -1,0 +1,92 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+	<Color x:Key="Background">#0E0E0E</Color>
+	<Color x:Key="Foreground">#F4F5F6</Color>
+	<Color x:Key="Primary">#51CBFF</Color>
+	<Color x:Key="Destructive">#E5484D</Color>
+	<Color x:Key="Muted">#131313</Color>
+	<Color x:Key="Dialog">#111111</Color>
+
+	<SolidColorBrush x:Key="Primary80"
+	                 Color="{DynamicResource Primary}"
+	                 Opacity=".8" />
+	<SolidColorBrush x:Key="MutedForeground"
+	                 Color="{DynamicResource Foreground}"
+	                 Opacity=".5" />
+	<SolidColorBrush x:Key="Destructive20"
+	                 Color="{DynamicResource Destructive}"
+	                 Opacity=".2" />
+
+	<SolidColorBrush x:Key="Border"
+	                 Color="{DynamicResource Foreground}"
+	                 Opacity=".05" />
+
+	<x:Double x:Key="ControlHeightXs">24</x:Double>
+	<x:Double x:Key="ControlHeightSm">28</x:Double>
+	<x:Double x:Key="ControlHeight">32</x:Double>
+	<x:Double x:Key="ControlHeightLg">36</x:Double>
+	<FontFamily x:Key="FontSans">avares://Kyanite/Assets#Unbounded</FontFamily>
+
+	<!--  override Gnome (and probably Windows too) system colors  -->
+	<SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="Transparent" />
+	<SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver"
+	                 Color="#FFFFFF"
+	                 Opacity=".1" />
+	<SolidColorBrush x:Key="ComboBoxBackgroundPressed"
+	                 Color="#FFFFFF"
+	                 Opacity=".075" />
+	<SolidColorBrush x:Key="ComboBoxBorderBrushPressed"
+	                 Color="#FFFFFF"
+	                 Opacity=".1" />
+	<SolidColorBrush x:Key="ComboBoxBackgroundUnfocused" Color="Transparent" />
+	<SolidColorBrush x:Key="ComboBoxBackgroundBorderBrushUnfocused" Color="Transparent" />
+	<SolidColorBrush x:Key="ComboBoxBackgroundBorderBrushFocused" Color="#51CBFF" />
+	<SolidColorBrush x:Key="ComboBoxForegroundFocused" Color="#F4F5F6" />
+	<SolidColorBrush x:Key="ComboBoxForegroundFocusedPressed" Color="#F4F5F6" />
+	<SolidColorBrush x:Key="ComboBoxPlaceHolderForeground" Color="#A1A1A1" />
+	<SolidColorBrush x:Key="ComboBoxPlaceHolderForegroundFocusedPressed" Color="#A1A1A1" />
+	<SolidColorBrush x:Key="ComboBoxDropDownGlyphForeground" Color="#A1A1A1" />
+	<SolidColorBrush x:Key="ComboBoxDropDownGlyphForegroundFocused" Color="#F4F5F6" />
+	<SolidColorBrush x:Key="ComboBoxDropDownGlyphForegroundFocusedPressed" Color="#F4F5F6" />
+	<SolidColorBrush x:Key="ComboBoxBackgroundDisabled"
+	                 Color="#FFFFFF"
+	                 Opacity=".05" />
+	<SolidColorBrush x:Key="ComboBoxBorderBrushDisabled"
+	                 Color="#FFFFFF"
+	                 Opacity=".1" />
+	<SolidColorBrush x:Key="ComboBoxForegroundDisabled" Color="#A1A1A1" />
+	<SolidColorBrush x:Key="ComboBoxDropDownGlyphForegroundDisabled" Color="#A1A1A1" />
+
+	<SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#171717" />
+	<SolidColorBrush x:Key="ComboBoxDropDownBorderBrush"
+	                 Color="#FFFFFF"
+	                 Opacity=".1" />
+	<Thickness x:Key="ComboBoxDropdownBorderThickness">1</Thickness>
+	<Thickness x:Key="ComboBoxDropdownBorderPadding">4</Thickness>
+	<Thickness x:Key="ComboBoxDropdownContentMargin">0</Thickness>
+	<CornerRadius x:Key="OverlayCornerRadius">10</CornerRadius>
+
+	<SolidColorBrush x:Key="ComboBoxItemForeground" Color="#F4F5F6" />
+	<SolidColorBrush x:Key="ComboBoxItemBackground" Color="Transparent" />
+	<Thickness x:Key="ComboBoxItemThemePadding">8,6</Thickness>
+	<SolidColorBrush x:Key="ComboBoxItemBackgroundPointerOver" Color="#262626" />
+	<SolidColorBrush x:Key="ComboBoxItemBorderBrushPointerOver" Color="Transparent" />
+	<SolidColorBrush x:Key="ComboBoxItemForegroundPointerOver" Color="#F4F5F6" />
+	<SolidColorBrush x:Key="ComboBoxItemBackgroundPressed" Color="#262626" />
+	<SolidColorBrush x:Key="ComboBoxItemBorderBrushPressed" Color="Transparent" />
+	<SolidColorBrush x:Key="ComboBoxItemForegroundPressed" Color="#F4F5F6" />
+	<SolidColorBrush x:Key="ComboBoxItemBackgroundSelected" Color="#262626" />
+	<SolidColorBrush x:Key="ComboBoxItemBorderBrushSelected" Color="Transparent" />
+	<SolidColorBrush x:Key="ComboBoxItemForegroundSelected" Color="#F4F5F6" />
+	<SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPointerOver" Color="#313131" />
+	<SolidColorBrush x:Key="ComboBoxItemBorderBrushSelectedPointerOver" Color="Transparent" />
+	<SolidColorBrush x:Key="ComboBoxItemForegroundSelectedPointerOver" Color="#F4F5F6" />
+	<SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPressed" Color="#313131" />
+	<SolidColorBrush x:Key="ComboBoxItemBorderBrushSelectedPressed" Color="Transparent" />
+	<SolidColorBrush x:Key="ComboBoxItemForegroundSelectedPressed" Color="#F4F5F6" />
+	<SolidColorBrush x:Key="ComboBoxItemBackgroundDisabled" Color="Transparent" />
+	<SolidColorBrush x:Key="ComboBoxItemBorderBrushDisabled" Color="Transparent" />
+	<SolidColorBrush x:Key="ComboBoxItemForegroundDisabled" Color="#A1A1A1" />
+	<SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedDisabled" Color="#262626" />
+	<SolidColorBrush x:Key="ComboBoxItemBorderBrushSelectedDisabled" Color="Transparent" />
+	<SolidColorBrush x:Key="ComboBoxItemForegroundSelectedDisabled" Color="#A1A1A1" />
+</ResourceDictionary>

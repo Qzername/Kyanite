@@ -23,13 +23,22 @@
             dotnet xstyler -d . -r
             cd -
           '')
+
+          (writeShellScriptBin "update-deps" ''
+            dotnet restore App/Kyanite.Desktop/Kyanite.Desktop.csproj --packages out
+            nuget-to-json out > nix/deps.json
+            rm -rf out
+          '')
         ];
 
         DOTNET_ROOT = "${pkgs.dotnet-sdk_10}/share/dotnet";
         LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath (
-          with pkgs; [
-            # X
+          with pkgs;
+          [
+            # common
             fontconfig
+
+            # x11
             libx11
             libice
             libsm
@@ -38,12 +47,16 @@
             libxi
             libxext
             libxfixes
-            libglvnd
-            mesa
 
-            # Wayland
+            # wayland
             wayland
             libxkbcommon
+            libgbm
+            libdrm
+
+            # gpu acceleration
+            libglvnd
+            mesa
           ]
         );
       };
