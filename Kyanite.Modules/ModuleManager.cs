@@ -72,6 +72,7 @@ public class ModuleManager()
 
 		var fields = module.GetType().GetFields(BindingFlags.NonPublic | BindingFlags.Instance);
 		var synchronizableFields = fields.Where(p => p.GetCustomAttributes(typeof(SynchronizeAttribute), true).Length > 0);
+		var nullabilityContext = new NullabilityInfoContext();
 
 		foreach (var synchronizableField in synchronizableFields)
 		{
@@ -84,7 +85,8 @@ public class ModuleManager()
 			{
 				var outputObject = JsonSerializer.Deserialize(fieldData.Value, synchronizableField.FieldType);
 
-				if (outputObject is null)
+				if (outputObject is null &&
+					nullabilityContext.Create(synchronizableField).WriteState != NullabilityState.Nullable)
 					throw new WrongFieldDataProvidedException();
 
 				synchronizableField.SetValue(module, outputObject);

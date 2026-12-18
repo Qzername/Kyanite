@@ -2,25 +2,19 @@ using System.Text.Json;
 
 namespace Kyanite.Database.Default.Files;
 
-public class LookupTable
+public class LookupTable(string lookupTablePath, string databaseDirPath)
 {
 	public const string NotesModuleType = "Note";
 
-	string LookupTablePath;
-	string DatabaseDirPath;
+	string LookupTablePath { get; } = lookupTablePath;
+	string DatabaseDirPath { get; } = databaseDirPath;
 
 	static readonly JsonSerializerOptions JsonOptions = new()
 	{
 		PropertyNameCaseInsensitive = true
 	};
 
-	public List<LookupTableModule> Modules { get; private set; }
-
-	public LookupTable(string lookupTablePath, string databaseDirPath)
-	{
-		LookupTablePath = lookupTablePath;
-		DatabaseDirPath = databaseDirPath;
-	}
+	public List<LookupTableModule> Modules { get; private set; } = [];
 
 	public static string SanitizeFileName(string input)
 	{
@@ -49,10 +43,17 @@ public class LookupTable
 			return;
 		}
 
-		// TODO: should handle a case when a new file is added
-		// check if every module is in the lookup-table, if not add, then write to Modules
-
 		LoadFromLookupFile();
+
+		// Check if every module is in the lookup-table, if not add, then write to Modules (prevents issues with adding new files)
+		var modulePaths = Modules.Select(item => item.Path).ToArray();
+		var filePaths = Directory.GetFiles(DatabaseDirPath);
+
+		foreach (var filePath in filePaths)
+		{
+			if (!modulePaths.Contains(Path.GetFileName(filePath)))
+				AddFileToLookupTable(filePath);
+		}
 	}
 
 	public void AddModule(LookupTableModule lookupTableModule)
@@ -64,7 +65,7 @@ public class LookupTable
 
 	public LookupTableModule GetById(Guid id)
 	{
-		return Modules.First(module => module.Id == id); // TODO: handle better instead of throwing when it's not found
+		return Modules.First(module => module.Id == id);
 	}
 
 	public void UpdateModule(LookupTableModule lookupTableModule)
@@ -93,9 +94,15 @@ public class LookupTable
 
 	void CreateLookupFile()
 	{
-		Modules = GetAllModulesNoLookup(DatabaseDirPath);
+		if (!Directory.Exists(DatabaseDirPath))
+			return;
 
-		Save();
+		var filePaths = Directory.GetFiles(DatabaseDirPath);
+
+		foreach (var path in filePaths)
+		{
+			AddFileToLookupTable(path);
+		}
 	}
 
 	void LoadFromLookupFile()
@@ -106,44 +113,34 @@ public class LookupTable
 		Modules = data?.Modules ?? [];
 	}
 
-	List<LookupTableModule> GetAllModulesNoLookup(string databaseDirPath)
+	void AddFileToLookupTable(string path)
 	{
-		if (!Directory.Exists(databaseDirPath))
-			return [];
+		string? type = null;
 
-		var files = Directory.GetFiles(databaseDirPath);
-
-		var modules = new List<LookupTableModule>();
-
-		foreach (var file in files)
+		if (Path.GetFileName(path).EndsWith(".md"))
 		{
-			string? type = null;
+			type = NotesModuleType;
+		}
+		else if (Path.GetFileName(path).EndsWith(".json"))
+		{
+			string json = File.ReadAllText(path);
 
-			if (Path.GetFileName(file).EndsWith(".md"))
-			{
-				type = NotesModuleType;
-			}
-			else if (Path.GetFileName(file).EndsWith(".json"))
-			{
-				string json = File.ReadAllText(file);
-
-				using JsonDocument doc = JsonDocument.Parse(json);
-				type = doc.RootElement.GetProperty("type").GetString();
-			}
-
-			if (type == null)
-				continue;
-
-			modules.Add(new LookupTableModule
-			{
-				Id = Guid.NewGuid(),
-				Name = Path.GetFileNameWithoutExtension(file),
-				Type = type,
-				Path = Path.GetFileName(file)
-			});
+			using JsonDocument doc = JsonDocument.Parse(json);
+			type = doc.RootElement.GetProperty("type").GetString();
 		}
 
-		return modules;
+		if (type == null)
+			return;
+
+		Modules.Add(new LookupTableModule
+		{
+			Id = Guid.NewGuid(),
+			Name = Path.GetFileNameWithoutExtension(path),
+			Type = type,
+			Path = Path.GetFileName(path)
+		});
+
+		Save(); // that might not be great
 	}
 
 	private sealed class LookupTableFile
@@ -156,6 +153,4 @@ public class LookupTable
 		var data = new LookupTableFile { Modules = Modules };
 		File.WriteAllText(LookupTablePath, JsonSerializer.Serialize(data));
 	}
-
-
 }
