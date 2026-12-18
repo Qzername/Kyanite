@@ -1,4 +1,5 @@
 using Kyanite.Database;
+using Kyanite.Modules.Exceptions;
 using System.Reflection;
 using System.Text.Json;
 
@@ -99,6 +100,7 @@ public class ModuleManager()
 
 		var fields = module.GetType().GetFields(BindingFlags.NonPublic | BindingFlags.Instance);
 		var synchronizableFields = fields.Where(p => p.GetCustomAttributes(typeof(SynchronizeAttribute), true).Length > 0);
+		var nullabilityContext = new NullabilityInfoContext();
 
 		foreach (var synchronizableField in synchronizableFields)
 		{
@@ -107,7 +109,21 @@ public class ModuleManager()
 			if (fieldData is null)
 				continue;
 
-			synchronizableField.SetValue(module, CreateObjectFromDataInformation(fieldData));
+			try
+			{
+				var outputObject = JsonSerializer.Deserialize(fieldData.Value, synchronizableField.FieldType);
+
+				if (outputObject is null &&
+					nullabilityContext.Create(synchronizableField).WriteState != NullabilityState.Nullable)
+					throw new WrongFieldDataProvidedException();
+
+				synchronizableField.SetValue(module, outputObject);
+			}
+			catch (JsonException)
+			{
+				//this is to give more information about why the exception happend
+				throw new WrongFieldDataProvidedException();
+			}
 		}
 
 		module.Refresh();
@@ -128,6 +144,13 @@ public class ModuleManager()
 			await databaseStack.DataRepository.UpdateAsync(fieldData, module.ModuleId);
 		}
 	}
+
+	public async Task SaveAllModules()
+	{
+		foreach (var module in modules)
+			await SaveModule(module);
+	}
+
 
 	public async Task DeleteModule(Module module)
 	{
@@ -162,23 +185,7 @@ public class ModuleManager()
 		=> new()
 		{
 			Id = id,
-			Type = value?.GetType().AssemblyQualifiedName ?? typeof(object).AssemblyQualifiedName!,
 			Value = JsonSerializer.Serialize(value, value?.GetType() ?? typeof(object))
 		};
-
-	public object? CreateObjectFromDataInformation(DataInformation dataInfo)
-	{
-		if (dataInfo is null)
-			return null;
-
-		if (string.IsNullOrEmpty(dataInfo.Type))
-			return null;
-
-		Type? type = Type.GetType(dataInfo.Type);
-
-		if (type is null)
-			throw new InvalidOperationException($"Could not find type '{dataInfo.Type}'.");
-
-		return JsonSerializer.Deserialize(dataInfo.Value, type);
-	}
 }
+
