@@ -22,13 +22,9 @@
     </PackageReference>
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
-
     <PackageReference Include="HotAvalonia" PrivateAssets="All" Publish="True" />
+    <PackageReference Include="Lucide.Avalonia" />
 
-    <PackageReference Include="PleasantUI" />
-    <PackageReference Include="PleasantUI.DataGrid" />
-    <PackageReference Include="PleasantUI.MaterialIcons" />
-    <PackageReference Include="PleasantUI.ToolKit" />
   </ItemGroup>
 
 
