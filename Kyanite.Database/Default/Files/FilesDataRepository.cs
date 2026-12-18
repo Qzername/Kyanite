@@ -7,7 +7,7 @@ public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable
 	readonly string _databaseDirPath = databaseDirPath;
 	readonly LookupTable _lookupTable = lookupTable;
 
-	public async Task<DataInformation> AddAsync(DataInformation data, Guid moduleId)
+	public async Task<ComponentEntry> AddAsync(ComponentEntry data, Guid moduleId)
 	{
 		var module = _lookupTable.GetById(moduleId);
 		var path = Path.Combine(_databaseDirPath, module.Path);
@@ -26,24 +26,24 @@ public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable
 		return data;
 	}
 
-	public Task<IEnumerable<DataInformation>> GetAllAsync(Guid moduleId)
+	public Task<IEnumerable<ComponentEntry>> GetAllAsync(Guid moduleId)
 	{
 		var module = _lookupTable.GetById(moduleId);
 		var path = Path.Combine(_databaseDirPath, module.Path);
 
 		if (module.Type == LookupTable.NotesModuleType)
-			return Task.FromResult<IEnumerable<DataInformation>>(
+			return Task.FromResult<IEnumerable<ComponentEntry>>(
 			[
-				new DataInformation
+				new ComponentEntry
 				{
 					Id = "_text",
 					Value = JsonSerializer.Serialize(File.ReadAllText(path))
 				}
 			]);
 
-		IEnumerable<DataInformation> data = ReadJson(path)
+		IEnumerable<ComponentEntry> data = ReadJson(path)
 			.Where(pair => pair.Key != "type")
-			.Select(pair => new DataInformation
+			.Select(pair => new ComponentEntry
 			{
 				Id = $"_{pair.Key}",
 				Value = pair.Value.GetRawText()
@@ -52,7 +52,7 @@ public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable
 		return Task.FromResult(data);
 	}
 
-	public async Task<DataInformation> GetSingleAsync(string dataId, Guid moduleId)
+	public async Task<ComponentEntry> GetSingleAsync(string dataId, Guid moduleId)
 	{
 		var module = _lookupTable.GetById(moduleId);
 		var path = Path.Combine(_databaseDirPath, module.Path);
@@ -62,7 +62,7 @@ public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable
 			if (dataId != "_text")
 				throw new KeyNotFoundException($"Data '{dataId}' was not found for module '{moduleId}'.");
 
-			return new DataInformation
+			return new ComponentEntry
 			{
 				Id = "_text",
 				Value = JsonSerializer.Serialize(File.ReadAllText(path))
@@ -75,14 +75,14 @@ public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable
 		if (!values.TryGetValue(key, out var value))
 			throw new KeyNotFoundException($"Data '{dataId}' was not found for module '{moduleId}'.");
 
-		return new DataInformation
+		return new ComponentEntry
 		{
 			Id = $"_{key}",
 			Value = value.GetRawText()
 		};
 	}
 
-	public async Task<DataInformation> UpdateAsync(DataInformation data, Guid moduleId)
+	public async Task<ComponentEntry> UpdateAsync(ComponentEntry data, Guid moduleId)
 	{
 		var module = _lookupTable.GetById(moduleId);
 		var path = Path.Combine(_databaseDirPath, module.Path);

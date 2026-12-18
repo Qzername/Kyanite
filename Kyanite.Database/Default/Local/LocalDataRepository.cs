@@ -12,7 +12,7 @@ public class LocalDataRepository : IDataRepository
 		this.sqliteConnection = sqliteConnection;
 	}
 
-	public async Task<DataInformation> AddAsync(DataInformation data, Guid moduleId)
+	public async Task<ComponentEntry> AddAsync(ComponentEntry data, Guid moduleId)
 	{
 		string addQuery = @$"
             INSERT INTO ""{moduleId}"" (Id, Value)
@@ -25,7 +25,7 @@ public class LocalDataRepository : IDataRepository
 		return data;
 	}
 
-	public async Task<IEnumerable<DataInformation>> GetAllAsync(Guid moduleId)
+	public async Task<IEnumerable<ComponentEntry>> GetAllAsync(Guid moduleId)
 	{
 		string getAllQuery = @$"
             SELECT Id, Value
@@ -33,10 +33,10 @@ public class LocalDataRepository : IDataRepository
 
 		CheckForInitialization();
 
-		return await sqliteConnection.QueryAsync<DataInformation>(getAllQuery);
+		return await sqliteConnection.QueryAsync<ComponentEntry>(getAllQuery);
 	}
 
-	public async Task<DataInformation> GetSingleAsync(string dataId, Guid moduleId)
+	public async Task<ComponentEntry> GetSingleAsync(string dataId, Guid moduleId)
 	{
 		string getSingleQuery = @$"
             SELECT Id, Value
@@ -45,10 +45,10 @@ public class LocalDataRepository : IDataRepository
 
 		CheckForInitialization();
 
-		return await sqliteConnection.QuerySingleOrDefaultAsync<DataInformation>(getSingleQuery, dataId);
+		return await sqliteConnection.QuerySingleOrDefaultAsync<ComponentEntry>(getSingleQuery, dataId);
 	}
 
-	public async Task<DataInformation> UpdateAsync(DataInformation data, Guid moduleId)
+	public async Task<ComponentEntry> UpdateAsync(ComponentEntry data, Guid moduleId)
 	{
 		string updateQuery = @$"
             UPDATE ""{moduleId}""

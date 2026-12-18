@@ -1,3 +1,4 @@
+using Kyanite.Core.Services;
 using Kyanite.Database;
 using Kyanite.Modules.Exceptions;
 using System.Reflection;
@@ -20,7 +21,7 @@ public class ModuleManager()
 	DatabaseStack? databaseStack;
 	Dictionary<string, string> databaseStackData = [];
 
-	public async Task Prepare(IServiceProvider serviceProvider, DatabaseStack databaseStack, Dictionary<string, string> databaseStackData)
+	public async Task Prepare(IServiceProvider serviceProvider, DatabaseStack databaseStack, Dictionary<string, string> databaseStackData, IReminderService reminderService)
 	{
 		_serviceProvider = serviceProvider;
 		this.databaseStack = databaseStack;
@@ -30,6 +31,8 @@ public class ModuleManager()
 		await LoadSavedModulesFromDatabase();
 
 		IsStackPrepared = true;
+
+		reminderService.PlanReminder("test", "test", new DateTimeOffset());
 	}
 
 	void LoadModuleTypesFromAssembly()
@@ -70,7 +73,7 @@ public class ModuleManager()
 		if (!ModuleTypes.TryGetValue(type, out Type? value))
 			throw new Exception($"Wrong module name: {type}, module is not registered in ModuleManager");
 
-		var addedModule = await databaseStack.ModuleRepository.AddAsync(new ModuleInformation()
+		var addedModule = await databaseStack.ModuleRepository.AddAsync(new ComponentInformation()
 		{
 			Name = name,
 			Type = type
@@ -140,7 +143,7 @@ public class ModuleManager()
 		foreach (var synchronizableField in synchronizableFields)
 		{
 			var value = synchronizableField.GetValue(module);
-			DataInformation fieldData = CreateDataInformation(synchronizableField.Name, value);
+			ComponentEntry fieldData = CreateDataInformation(synchronizableField.Name, value);
 			await databaseStack.DataRepository.UpdateAsync(fieldData, module.ModuleId);
 		}
 	}
@@ -171,7 +174,7 @@ public class ModuleManager()
 		ModuleTypes.Clear();
 	}
 
-	Module ConvertInformationToModule(ModuleInformation moduleInformation)
+	Module ConvertInformationToModule(ComponentInformation moduleInformation)
 	{
 		if (_serviceProvider is null)
 			throw new Exception("Service provider is not available");
@@ -181,7 +184,7 @@ public class ModuleManager()
 		return (Module)instance;
 	}
 
-	DataInformation CreateDataInformation(string id, object? value)
+	ComponentEntry CreateDataInformation(string id, object? value)
 		=> new()
 		{
 			Id = id,

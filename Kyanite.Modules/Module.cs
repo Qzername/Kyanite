@@ -8,7 +8,7 @@ public abstract class Module : ObservableObject
 	public Guid ModuleId { get; }
 	public string Name { get; }
 
-	protected Module(ModuleInformation moduleInformation)
+	protected Module(ComponentInformation moduleInformation)
 	{
 		ModuleId = moduleInformation.Id;
 		Name = moduleInformation.Name;

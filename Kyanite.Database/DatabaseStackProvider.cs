@@ -1,12 +1,9 @@
 using Kyanite.Core.Services;
-using Kyanite.Database;
-using Kyanite.Exceptions;
 using Microsoft.Extensions.DependencyInjection;
-using System;
 
-namespace Kyanite.Services;
+namespace Kyanite.Database;
 
-internal class DatabaseStackProvider
+public class DatabaseStackProvider
 {
 	public DatabaseStack? ActiveStack { get; private set; }
 

@@ -13,7 +13,9 @@ internal static class ServiceCollectionExtensions
 {
 	internal static IServiceCollection AddCommonServices(this IServiceCollection collection)
 	{
+		collection.AddSingleton<IServiceDataStorage, ServiceDataStorage>();
 		collection.AddSingleton<IAppSettingsService, AppSettingsService>();
+		collection.AddSingleton<IReminderService, ReminderService>();
 
 		// --- database ---
 

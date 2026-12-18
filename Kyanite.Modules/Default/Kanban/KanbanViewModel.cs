@@ -5,7 +5,7 @@ using System.Collections.ObjectModel;
 
 namespace Kyanite.Modules.Default.Kanban;
 
-internal partial class KanbanViewModel(ModuleInformation moduleInformation) : Module(moduleInformation)
+internal partial class KanbanViewModel(ComponentInformation moduleInformation) : Module(moduleInformation)
 {
 	[Synchronize] ObservableCollection<ColumnViewModel> _columns = [];
 	public ObservableCollection<ColumnViewModel> Columns => _columns;
