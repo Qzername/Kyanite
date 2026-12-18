@@ -49,7 +49,8 @@ public class LookupTable(string lookupTablePath, string databaseDirPath)
 		var modulePaths = Modules.Select(item => item.Path).ToArray();
 		var filePaths = Directory.GetFiles(DatabaseDirPath);
 
-		foreach (var filePath in filePaths) {
+		foreach (var filePath in filePaths)
+		{
 			if (!modulePaths.Contains(Path.GetFileName(filePath)))
 				AddFileToLookupTable(filePath);
 		}
@@ -98,7 +99,8 @@ public class LookupTable(string lookupTablePath, string databaseDirPath)
 
 		var filePaths = Directory.GetFiles(DatabaseDirPath);
 
-		foreach (var path in filePaths) {
+		foreach (var path in filePaths)
+		{
 			AddFileToLookupTable(path);
 		}
 	}
@@ -111,7 +113,8 @@ public class LookupTable(string lookupTablePath, string databaseDirPath)
 		Modules = data?.Modules ?? [];
 	}
 
-	void AddFileToLookupTable(string path) {
+	void AddFileToLookupTable(string path)
+	{
 		string? type = null;
 
 		if (Path.GetFileName(path).EndsWith(".md"))
