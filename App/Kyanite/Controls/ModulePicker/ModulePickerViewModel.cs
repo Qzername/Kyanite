@@ -2,7 +2,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Kyanite.Exceptions;
 using Kyanite.Modules;
 using Kyanite.ViewModels;
-using System;
 using System.Collections.ObjectModel;
 
 namespace Kyanite.Controls.ModulePicker;

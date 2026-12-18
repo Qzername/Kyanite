@@ -1,5 +1,3 @@
-using System;
-
 namespace Kyanite.Exceptions;
 
 internal class MissingParameterlessConstructorException : KyaniteAppException

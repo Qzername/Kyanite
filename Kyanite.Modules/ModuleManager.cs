@@ -179,12 +179,12 @@ public class ModuleManager()
 
 		var moduleType = ModuleTypes[moduleInformation.Type];
 
-		if(moduleType is null)
+		if (moduleType is null)
 			throw new KyaniteModuleException("Module type does not exist in ModuleManager registry");
 
 		var instance = NativeActivator.CreateInstance(moduleType, _serviceProvider, moduleInformation);
 
-		if(instance is null)
+		if (instance is null)
 			throw new KyaniteModuleException("Failed to create module instance");
 
 		return (Module)instance;

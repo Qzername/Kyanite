@@ -12,7 +12,7 @@ internal class DatabaseStackProvider
 
 	public DatabaseStackProvider(IServiceProvider serviceProvider, IAppSettingsService appSettingsService, DatabaseStackLoader databaseStackLoader)
 	{
-		if(!databaseStackLoader.IsInitialized)
+		if (!databaseStackLoader.IsInitialized)
 			throw new KyaniteAppException("DatabaseStackLoader is not initialized");
 
 		if (!appSettingsService.CurrentAppSettings.DatabaseInformationInitialized)

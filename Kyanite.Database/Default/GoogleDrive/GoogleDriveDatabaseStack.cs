@@ -55,7 +55,7 @@ public class GoogleDriveDatabaseStack : LocalDatabaseStack
 
 		var response = await client.PostAsync(_apiLink, new StringContent(jsonPayload, System.Text.Encoding.UTF8, "application/json"));
 
-		if(response.IsSuccessStatusCode)
+		if (response.IsSuccessStatusCode)
 			_notificationService?.Show("Kyanite - Google Drive", "Database has been saved safely on Google Drive");
 		else
 			_notificationService?.Show("Kyanite - Google Drive", "Failed to save database on Google Drive");

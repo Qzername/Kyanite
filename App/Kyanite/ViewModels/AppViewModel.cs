@@ -71,7 +71,7 @@ internal partial class AppViewModel(IServiceProvider serviceProvider) : ViewMode
 		var shellViewModelProvider = serviceProvider.GetRequiredService<ShellViewModelProvider>();
 		var databaseStackProvider = serviceProvider.GetRequiredService<DatabaseStackProvider>();
 		var appSettingsService = serviceProvider.GetRequiredService<IAppSettingsService>();
-		var shellProvider = serviceProvider.GetRequiredService<ShellViewModelProvider>(); 
+		var shellProvider = serviceProvider.GetRequiredService<ShellViewModelProvider>();
 
 		//async void: any exception thrown here (failed save, offline upload) would abort the process and lose the session
 		try
