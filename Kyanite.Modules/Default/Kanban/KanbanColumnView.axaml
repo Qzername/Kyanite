@@ -45,22 +45,8 @@
 				Background="{DynamicResource SurfaceRaised}"
 				Foreground="{DynamicResource Foreground}"
 				Content="+"
-				Command="{Binding ShowTaskInputCommand}"
-				IsVisible="{Binding !IsCreatingTask}" />
-
-			<Grid Grid.Row="2"
-				Margin="12,8,12,12"
-				ColumnDefinitions="*,Auto"
-				IsVisible="{Binding IsCreatingTask}">
-				<TextBox Grid.Column="0"
-					PlaceholderText="New task..."
-					Text="{Binding NewItemName, Mode=TwoWay}" />
-				<Button Grid.Column="1"
-					Classes="icon"
-					Margin="8,0,0,0"
-					Content="✓"
-					Command="{Binding AddTaskCommand}" />
-			</Grid>
+				Command="{Binding $parent[ItemsControl].DataContext.ShowTaskInputCommand}"
+				CommandParameter="{Binding}" />
 		</Grid>
 	</Border>
 </UserControl>

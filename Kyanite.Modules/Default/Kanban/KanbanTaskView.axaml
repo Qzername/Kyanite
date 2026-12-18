@@ -21,6 +21,13 @@
 		Padding="10"
 		Margin="0,0,0,8"
 		PointerPressed="Task_PointerPressed">
+		<Border.ContextMenu>
+			<ContextMenu>
+				<MenuItem Header="Remove"
+					Command="{Binding $parent[ItemsControl].DataContext.RemoveTaskCommand}"
+					CommandParameter="{Binding}" />
+			</ContextMenu>
+		</Border.ContextMenu>
 		<Border.Styles>
 			<Style Selector="Border">
 				<Setter Property="RenderTransform" Value="scale(1)" />
@@ -38,27 +45,18 @@
 			</Style>
 		</Border.Styles>
 
-		<Grid ColumnDefinitions="*,Auto">
-			<StackPanel Spacing="2">
-				<TextBlock FontFamily="{DynamicResource FontSans}"
-					FontSize="13"
-					Foreground="{DynamicResource Foreground}"
-					Text="{Binding Name}"
-					TextWrapping="Wrap" />
-				<TextBlock FontFamily="{DynamicResource FontSans}"
-					FontSize="11"
-					Foreground="{DynamicResource MutedForeground}"
-					Text="{Binding Description}"
-					TextWrapping="Wrap" />
-			</StackPanel>
-
-			<Button Grid.Column="1"
-				Classes="ghost icon xs"
-				Margin="8,0,0,0"
-				VerticalAlignment="Top"
-				Content="×"
-				Command="{Binding $parent[ItemsControl].DataContext.RemoveTaskCommand}"
-				CommandParameter="{Binding}" />
-		</Grid>
+		<StackPanel Spacing="2" VerticalAlignment="Center">
+			<TextBlock FontFamily="{DynamicResource FontSans}"
+				FontSize="13"
+				Foreground="{DynamicResource Foreground}"
+				Text="{Binding Name}"
+				TextWrapping="Wrap" />
+			<TextBlock FontFamily="{DynamicResource FontSans}"
+				FontSize="11"
+				Foreground="{DynamicResource MutedForeground}"
+				IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+				Text="{Binding Description}"
+				TextWrapping="Wrap" />
+		</StackPanel>
 	</Border>
 </UserControl>

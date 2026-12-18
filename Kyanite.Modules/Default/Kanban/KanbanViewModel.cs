@@ -37,4 +37,29 @@ internal partial class KanbanViewModel(ModuleInformation moduleInformation, IDia
 			Name = vm.Name.Trim()
 		});
 	}
+
+	[RelayCommand]
+	void ShowTaskInput(KanbanColumnViewModel column)
+	{
+		_dialogService.CreateBuilder()
+			.WithTitle("Add task")
+			.WithSize(DialogSize.Responsive())
+			.WithViewModel(new AddKanbanTaskViewModel())
+			.AddCloseButton("Cancel")
+			.AddButton("Add", dialog => OnAddTaskDialogClosed(dialog, column))
+			.BuildAndShow();
+	}
+
+	static void OnAddTaskDialogClosed(Dialog dialog, KanbanColumnViewModel column)
+	{
+		if (dialog.ViewModel is not AddKanbanTaskViewModel vm ||
+			string.IsNullOrWhiteSpace(vm.Name))
+			return;
+
+		column.Items.Add(new Item()
+		{
+			Name = vm.Name.Trim(),
+			Description = vm.Description?.Trim() ?? string.Empty
+		});
+	}
 }

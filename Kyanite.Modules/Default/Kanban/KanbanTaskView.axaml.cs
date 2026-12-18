@@ -17,6 +17,10 @@ public partial class KanbanTaskView : UserControl
 		if (sender is not Control control || control.DataContext is not Item item)
 			return;
 
+		// drag only on LMB
+		if (!e.GetCurrentPoint(control).Properties.IsLeftButtonPressed)
+			return;
+
 		var data = new DataTransfer();
 		data.Add(DataTransferItem.Create(ItemFormat, item));
 
