@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="Kyanite.Modules.Default.Kanban.KanbanColumnView"
+<UserControl x:Class="Kyanite.Modules.Default.Kanban.KanbanColumnView"
              xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:views="using:Kyanite.Modules.Default.Kanban"
@@ -12,6 +12,10 @@
 		<Border.ContextMenu>
 			<ContextMenu>
 				<MenuItem Cursor="Hand"
+				          Header="Edit"
+				          Command="{Binding $parent[ItemsControl;1].DataContext.EditColumnCommand}"
+				          CommandParameter="{Binding}" />
+				<MenuItem Cursor="Hand"
 				          Header="Move left"
 				          IsVisible="{Binding CanMoveLeft}"
 				          Command="{Binding $parent[ItemsControl;1].DataContext.MoveColumnLeftCommand}"
@@ -20,10 +24,6 @@
 				          Header="Move right"
 				          IsVisible="{Binding CanMoveRight}"
 				          Command="{Binding $parent[ItemsControl;1].DataContext.MoveColumnRightCommand}"
-				          CommandParameter="{Binding}" />
-				<MenuItem Cursor="Hand"
-				          Header="Edit"
-				          Command="{Binding $parent[ItemsControl;1].DataContext.EditColumnCommand}"
 				          CommandParameter="{Binding}" />
 				<MenuItem Cursor="Hand"
 				          Header="Remove"
