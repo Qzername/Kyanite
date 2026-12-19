@@ -1,4 +1,4 @@
-<UserControl x:Class="Kyanite.Dialogs.AppSettings.AppSettingsView"
+﻿<UserControl x:Class="Kyanite.Dialogs.AppSettings.AppSettingsView"
              xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:settings="using:Kyanite.Dialogs.AppSettings"
@@ -52,8 +52,7 @@
 					<TextBlock x:Name="KanbanCategory"
 					           HorizontalAlignment="Center"
 					           Text="Kanban" />
-					<CheckBox Content="Show task drop indicator"
-					          IsChecked="{Binding ShowKanbanDropIndicator}" />
+					<CheckBox Content="Show task drop indicator" IsChecked="{Binding ShowKanbanDropIndicator}" />
 					<Border Height="500" />
 				</StackPanel>
 			</ScrollViewer>
