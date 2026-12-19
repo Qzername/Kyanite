@@ -15,6 +15,6 @@ public partial class ReminderViewModel(DataComponent moduleInformation, Notifica
 	{
 		var notificationService = notificationServiceProvider.ActiveService;
 		notificationService.Show(NotificationTitle, NotificationDescription);
-		reminderService.PlanReminder("test", "planned notification", DateTimeOffset.Now.AddMinutes(5));	
+		reminderService.PlanReminder("test", "planned notification", DateTimeOffset.Now.AddMinutes(5));
 	}
 }

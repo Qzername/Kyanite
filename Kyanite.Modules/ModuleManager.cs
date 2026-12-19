@@ -1,4 +1,3 @@
-using Kyanite.Core.Services;
 using Kyanite.Database;
 using Kyanite.Modules.Exceptions;
 using System.Reflection;
@@ -170,7 +169,7 @@ public class ModuleManager()
 		var components = await databaseStack.ComponentRepository.GetAllAsync();
 
 		foreach (var component in components)
-			if(ModuleTypes.ContainsKey(component.Type)) 
+			if (ModuleTypes.ContainsKey(component.Type))
 				modules.Add(ConvertInformationToModule(component));
 	}
 
