@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.VisualTree;
 
 namespace Kyanite.Modules.Default.Kanban;
 
@@ -53,13 +54,12 @@ public partial class KanbanTaskView : UserControl
 			return;
 		}
 
+		var kanbanView = this.FindAncestorOfType<KanbanView>();
 		_pressEvent = null;
 		e.Pointer.Capture(null);
 
-		var data = new DataTransfer();
-		data.Add(DataTransferItem.Create(ItemFormat, item));
-
-		await DragDrop.DoDragDropAsync(pressEvent, data, DragDropEffects.Move);
+		if (kanbanView is not null)
+			await kanbanView.StartDragAsync(control, item, pressEvent, pressPosition);
 	}
 
 	private void Task_PointerReleased(object? sender, PointerReleasedEventArgs e)

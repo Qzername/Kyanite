@@ -105,6 +105,23 @@ internal partial class KanbanViewModel(ModuleInformation moduleInformation, IDia
 		UpdateMoveAvailability();
 	}
 
+	internal void MoveTask(Item item, KanbanColumnViewModel target, int insertionIndex)
+	{
+		var source = _columns.FirstOrDefault(column => column.Items.Contains(item));
+		if (source is null)
+			return;
+
+		var sourceIndex = source.Items.IndexOf(item);
+		if (source == target && (insertionIndex == sourceIndex || insertionIndex == sourceIndex + 1))
+			return;
+
+		source.Items.RemoveAt(sourceIndex);
+		if (source == target && sourceIndex < insertionIndex)
+			insertionIndex--;
+
+		target.Items.Insert(Math.Clamp(insertionIndex, 0, target.Items.Count), item);
+	}
+
 	void UpdateMoveAvailability()
 	{
 		for (var i = 0; i < _columns.Count; i++)

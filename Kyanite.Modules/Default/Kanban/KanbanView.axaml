@@ -8,27 +8,54 @@
              d:DesignWidth="800"
              mc:Ignorable="d">
 
-	<ScrollViewer Padding="12"
-	              HorizontalScrollBarVisibility="Auto"
-	              VerticalScrollBarVisibility="Disabled">
-		<StackPanel Orientation="Horizontal" Spacing="12">
-			<ItemsControl ItemsSource="{Binding Columns}">
-				<ItemsControl.ItemsPanel>
-					<ItemsPanelTemplate>
-						<StackPanel Orientation="Horizontal" Spacing="12" />
-					</ItemsPanelTemplate>
-				</ItemsControl.ItemsPanel>
+	<Panel Background="Transparent"
+	       DragDrop.AllowDrop="True">
+		<ScrollViewer Padding="12"
+		              HorizontalScrollBarVisibility="Auto"
+		              VerticalScrollBarVisibility="Disabled">
+			<StackPanel Orientation="Horizontal" Spacing="12">
+				<ItemsControl ItemsSource="{Binding Columns}">
+					<ItemsControl.ItemsPanel>
+						<ItemsPanelTemplate>
+							<StackPanel Orientation="Horizontal" Spacing="12" />
+						</ItemsPanelTemplate>
+					</ItemsControl.ItemsPanel>
 
-				<ItemsControl.ItemTemplate>
-					<DataTemplate>
-						<views:KanbanColumnView Width="280" />
-					</DataTemplate>
-				</ItemsControl.ItemTemplate>
-			</ItemsControl>
+					<ItemsControl.ItemTemplate>
+						<DataTemplate>
+							<views:KanbanColumnView Width="280" />
+						</DataTemplate>
+					</ItemsControl.ItemTemplate>
+				</ItemsControl>
 
-			<Button VerticalAlignment="Top"
-			        Content="Add column"
-			        Command="{Binding AddColumnCommand}" />
-		</StackPanel>
-	</ScrollViewer>
+				<Button VerticalAlignment="Top"
+				        Content="Add column"
+				        Command="{Binding AddColumnCommand}" />
+			</StackPanel>
+		</ScrollViewer>
+
+		<Border x:Name="GhostItem"
+		        HorizontalAlignment="Left"
+		        VerticalAlignment="Top"
+		        Padding="10"
+		        Background="{DynamicResource SurfaceRaised}"
+		        ClipToBounds="True"
+		        CornerRadius="8"
+		        IsHitTestVisible="False"
+		        IsVisible="False">
+			<StackPanel Spacing="2">
+				<TextBlock FontFamily="{DynamicResource FontSans}"
+				           FontSize="13"
+				           Foreground="{DynamicResource Foreground}"
+				           Text="{Binding Name}"
+				           TextWrapping="Wrap" />
+				<TextBlock FontFamily="{DynamicResource FontSans}"
+				           FontSize="11"
+				           Foreground="{DynamicResource MutedForeground}"
+				           IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+				           Text="{Binding Description}"
+				           TextWrapping="Wrap" />
+			</StackPanel>
+		</Border>
+	</Panel>
 </UserControl>
