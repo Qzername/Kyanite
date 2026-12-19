@@ -20,7 +20,10 @@
 	        Padding="10"
 	        CornerRadius="8"
 	        Background="{DynamicResource SurfaceRaised}"
-	        PointerPressed="Task_PointerPressed">
+	        PointerCaptureLost="Task_PointerCaptureLost"
+	        PointerMoved="Task_PointerMoved"
+	        PointerPressed="Task_PointerPressed"
+	        PointerReleased="Task_PointerReleased">
 		<Border.ContextMenu>
 			<ContextMenu>
 				<MenuItem Header="Remove"
