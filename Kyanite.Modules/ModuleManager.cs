@@ -175,17 +175,17 @@ public class ModuleManager()
 			modules.Add(ConvertInformationToModule(moduleInformation));
 	}
 
-	Module ConvertInformationToModule(ModuleInformation moduleInformation)
+	Module ConvertInformationToModule(ComponentInformation componentInformation)
 	{
 		if (_serviceProvider is null)
 			throw new KyaniteModuleException("Service provider is not available");
 
-		var moduleType = ModuleTypes[moduleInformation.Type];
+		var moduleType = ModuleTypes[componentInformation.Type];
 
 		if (moduleType is null)
 			throw new KyaniteModuleException("Module type does not exist in ModuleManager registry");
 
-		var instance = NativeActivator.CreateInstance(moduleType, _serviceProvider, moduleInformation);
+		var instance = NativeActivator.CreateInstance(moduleType, _serviceProvider, componentInformation);
 
 		if (instance is null)
 			throw new KyaniteModuleException("Failed to create module instance");

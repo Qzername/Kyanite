@@ -5,6 +5,7 @@ using Kyanite.Controls.ModulePicker;
 using Kyanite.Core.Dialogs;
 using Kyanite.Core.Logging;
 using Kyanite.Core.Services;
+using Kyanite.Database;
 using Kyanite.Dialogs.AppSettings;
 using Kyanite.Exceptions;
 using Kyanite.Modules;
@@ -175,7 +176,7 @@ internal partial class MainViewModel : ViewModelBase
 				throw new KyaniteAppException("Stackproviders Active stack must be selected before module manager can be prepared");
 
 			if (!_moduleManager.IsStackPrepared)
-				await _moduleManager.Initialize(_serviceProvider, _databaseStackProvider.ActiveStack, appSettingsService.CurrentAppSettings.DatabaseInformation);
+				await _moduleManager.Initialize(_serviceProvider, _databaseStackProvider.ActiveStack, appSettingsService.CurrentAppSettings.DatabaseInformation, _reminderService);
 
 			AllModules.Replace(_moduleManager.Modules);
 

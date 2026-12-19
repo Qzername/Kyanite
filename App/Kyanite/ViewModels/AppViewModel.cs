@@ -5,6 +5,7 @@ using Kyanite.Controls.ErrorInformation;
 using Kyanite.Core.Dialogs;
 using Kyanite.Core.Logging;
 using Kyanite.Core.Services;
+using Kyanite.Database;
 using Kyanite.Exceptions;
 using Kyanite.Modules;
 using Kyanite.Services;

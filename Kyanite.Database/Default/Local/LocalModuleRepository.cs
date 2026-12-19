@@ -46,14 +46,14 @@ public class LocalModuleRepository : IModuleRepository
 
 	public async Task<IEnumerable<ComponentInformation>> GetAllAsync()
 	{
-		var modules = await sqliteConnection.QueryAsync<ComponentInformation>("SELECT * FROM Modules;");
+		var modules = await SqliteConnection.QueryAsync<ComponentInformation>("SELECT * FROM Modules;");
 
 		return modules;
 	}
 
 	public async Task<ComponentInformation> GetSingleAsync(Guid id)
 	{
-		var module = await sqliteConnection.QuerySingleAsync<ComponentInformation>("SELECT * FROM Modules WHERE Id = @Id;", new { Id = id });
+		var module = await SqliteConnection.QuerySingleAsync<ComponentInformation>("SELECT * FROM Modules WHERE Id = @Id;", new { Id = id });
 
 		return module;
 	}

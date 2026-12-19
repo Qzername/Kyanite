@@ -41,7 +41,7 @@ public class LocalDataRepository : IDataRepository
             SELECT Id, Value
             FROM ""{moduleId}"";";
 
-		return await sqliteConnection.QueryAsync<ComponentEntry>(getAllQuery);
+		return await SqliteConnection.QueryAsync<ComponentEntry>(getAllQuery);
 	}
 
 	public async Task<ComponentEntry> GetSingleAsync(string dataId, Guid moduleId)
@@ -51,7 +51,12 @@ public class LocalDataRepository : IDataRepository
             FROM ""{moduleId}""
             WHERE Id = @DataId;";
 
-		return await sqliteConnection.QuerySingleOrDefaultAsync<ComponentEntry>(getSingleQuery, dataId);
+		var result = await SqliteConnection.QuerySingleOrDefaultAsync<ComponentEntry>(getSingleQuery, dataId);
+
+		if (result is null)
+			throw new KyaniteDatabaseException("Component entry not found");
+
+		return result;
 	}
 
 	public async Task<ComponentEntry> UpdateAsync(ComponentEntry data, Guid moduleId)
