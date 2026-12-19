@@ -24,7 +24,7 @@ public class LocalModuleRepository : IModuleRepository
 		SqliteConnection = sqliteConnection;
 	}
 
-	public async Task<ComponentInformation> AddAsync(ComponentInformation module)
+	public async Task<DataComponent> AddAsync(DataComponent module)
 	{
 		const string insertQuery = @"
             INSERT INTO Modules (Id, Name, Type)
@@ -44,21 +44,21 @@ public class LocalModuleRepository : IModuleRepository
 		return moduleWithId;
 	}
 
-	public async Task<IEnumerable<ComponentInformation>> GetAllAsync()
+	public async Task<IEnumerable<DataComponent>> GetAllAsync()
 	{
-		var modules = await SqliteConnection.QueryAsync<ComponentInformation>("SELECT * FROM Modules;");
+		var modules = await SqliteConnection.QueryAsync<DataComponent>("SELECT * FROM Modules;");
 
 		return modules;
 	}
 
-	public async Task<ComponentInformation> GetSingleAsync(Guid id)
+	public async Task<DataComponent> GetSingleAsync(Guid id)
 	{
-		var module = await SqliteConnection.QuerySingleAsync<ComponentInformation>("SELECT * FROM Modules WHERE Id = @Id;", new { Id = id });
+		var module = await SqliteConnection.QuerySingleAsync<DataComponent>("SELECT * FROM Modules WHERE Id = @Id;", new { Id = id });
 
 		return module;
 	}
 
-	public async Task<ComponentInformation> UpdateAsync(ComponentInformation module)
+	public async Task<DataComponent> UpdateAsync(DataComponent module)
 	{
 		string updateQuery = @$"
             UPDATE Modules

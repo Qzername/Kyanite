@@ -1,5 +1,8 @@
 namespace Kyanite.Modules;
 
+/// <summary>
+/// this is to avoid installing dependency injection library into Kyanite.Modules 
+/// </summary>
 internal static class NativeActivator
 {
 	public static object CreateInstance(Type type, IServiceProvider provider, params object[] customArgs)

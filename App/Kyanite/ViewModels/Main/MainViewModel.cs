@@ -4,7 +4,7 @@ using Kyanite.Controls.ModulePicker;
 using Kyanite.Core.Dialogs;
 using Kyanite.Core.Logging;
 using Kyanite.Core.Services;
-using Kyanite.Database;
+using Kyanite.Database.Services;
 using Kyanite.Dialogs.AppSettings;
 using Kyanite.Exceptions;
 using Kyanite.Modules;

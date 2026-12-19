@@ -24,7 +24,7 @@ public class LocalDataRepository : IDataRepository
 		SqliteConnection = sqliteConnection;
 	}
 
-	public async Task<ComponentEntry> AddAsync(ComponentEntry data, Guid moduleId)
+	public async Task<DataComponentEntry> AddAsync(DataComponentEntry data, Guid moduleId)
 	{
 		string addQuery = @$"
             INSERT INTO ""{moduleId}"" (Id, Value)
@@ -35,23 +35,23 @@ public class LocalDataRepository : IDataRepository
 		return data;
 	}
 
-	public async Task<IEnumerable<ComponentEntry>> GetAllAsync(Guid moduleId)
+	public async Task<IEnumerable<DataComponentEntry>> GetAllAsync(Guid moduleId)
 	{
 		string getAllQuery = @$"
             SELECT Id, Value
             FROM ""{moduleId}"";";
 
-		return await SqliteConnection.QueryAsync<ComponentEntry>(getAllQuery);
+		return await SqliteConnection.QueryAsync<DataComponentEntry>(getAllQuery);
 	}
 
-	public async Task<ComponentEntry> GetSingleAsync(string dataId, Guid moduleId)
+	public async Task<DataComponentEntry> GetSingleAsync(string dataId, Guid moduleId)
 	{
 		string getSingleQuery = @$"
             SELECT Id, Value
             FROM ""{moduleId}""
             WHERE Id = @DataId;";
 
-		var result = await SqliteConnection.QuerySingleOrDefaultAsync<ComponentEntry>(getSingleQuery, dataId);
+		var result = await SqliteConnection.QuerySingleOrDefaultAsync<DataComponentEntry>(getSingleQuery, dataId);
 
 		if (result is null)
 			throw new KyaniteDatabaseException("Component entry not found");
@@ -59,7 +59,7 @@ public class LocalDataRepository : IDataRepository
 		return result;
 	}
 
-	public async Task<ComponentEntry> UpdateAsync(ComponentEntry data, Guid moduleId)
+	public async Task<DataComponentEntry> UpdateAsync(DataComponentEntry data, Guid moduleId)
 	{
 		string updateQuery = @$"
             UPDATE ""{moduleId}""

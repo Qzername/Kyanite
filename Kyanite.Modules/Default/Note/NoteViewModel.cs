@@ -3,7 +3,7 @@ using Kyanite.Database;
 
 namespace Kyanite.Modules.Default.Note;
 
-public partial class NoteViewModel(ComponentInformation moduleInformation) : Module(moduleInformation)
+public partial class NoteViewModel(DataComponent moduleInformation) : Module(moduleInformation)
 {
 	[Synchronize]
 	[ObservableProperty]

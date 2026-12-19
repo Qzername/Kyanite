@@ -13,7 +13,7 @@ public class FilesModuleRepository : IModuleRepository
 		_lookupTable = lookupTable;
 	}
 
-	public async Task<ComponentInformation> AddAsync(ComponentInformation module)
+	public async Task<DataComponent> AddAsync(DataComponent module)
 	{
 		var moduleWithId = module with { Id = Guid.NewGuid() };
 
@@ -35,10 +35,10 @@ public class FilesModuleRepository : IModuleRepository
 		return moduleWithId;
 	}
 
-	public Task<IEnumerable<ComponentInformation>> GetAllAsync()
+	public Task<IEnumerable<DataComponent>> GetAllAsync()
 	{
 		var modules = _lookupTable.Modules
-			.Select(module => new ComponentInformation
+			.Select(module => new DataComponent
 			{
 				Id = module.Id,
 				Name = module.Name,
@@ -48,11 +48,11 @@ public class FilesModuleRepository : IModuleRepository
 		return Task.FromResult(modules);
 	}
 
-	public async Task<ComponentInformation> GetSingleAsync(Guid id)
+	public async Task<DataComponent> GetSingleAsync(Guid id)
 	{
 		var lookupTableModule = _lookupTable.GetById(id);
 
-		return new ComponentInformation
+		return new DataComponent
 		{
 			Id = lookupTableModule.Id,
 			Name = lookupTableModule.Name,
@@ -60,7 +60,7 @@ public class FilesModuleRepository : IModuleRepository
 		};
 	}
 
-	public async Task<ComponentInformation> UpdateAsync(ComponentInformation module)
+	public async Task<DataComponent> UpdateAsync(DataComponent module)
 	{
 		var lookupTableModule = _lookupTable.GetById(module.Id);
 

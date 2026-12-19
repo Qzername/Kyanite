@@ -2,7 +2,7 @@ using Kyanite.Core.Services;
 using Kyanite.Database.Exceptions;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Kyanite.Database;
+namespace Kyanite.Database.Services;
 
 public class DatabaseStackProvider
 {

@@ -1,4 +1,5 @@
 using Kyanite.Core.Services;
+using Kyanite.Database.Services;
 using System.Reflection;
 using System.Text.Json;
 
@@ -53,7 +54,7 @@ public class ServiceDataStorage(DatabaseStackProvider databaseStackProvider) : I
 		var module = allModules.SingleOrDefault(x => x.Type == serviceTypeName);
 
 		module ??= await databaseStack.ModuleRepository.AddAsync(
-			new ComponentInformation
+			new DataComponent
 			{
 				Name = serviceType.Name,
 				Type = serviceTypeName
@@ -67,7 +68,7 @@ public class ServiceDataStorage(DatabaseStackProvider databaseStackProvider) : I
 			if (property.GetMethod?.IsPublic != true || property.GetIndexParameters().Length > 0)
 				continue;
 
-			var entry = new ComponentEntry
+			var entry = new DataComponentEntry
 			{
 				Id = property.Name,
 				Value = JsonSerializer.Serialize(property.GetValue(data), property.PropertyType)
@@ -80,7 +81,7 @@ public class ServiceDataStorage(DatabaseStackProvider databaseStackProvider) : I
 			if (field.IsInitOnly || data.GetType().GetProperty(field.Name, BindingFlags.Instance | BindingFlags.Public) is not null)
 				continue;
 
-			var entry = new ComponentEntry
+			var entry = new DataComponentEntry
 			{
 				Id = field.Name,
 				Value = JsonSerializer.Serialize(field.GetValue(data), field.FieldType)
@@ -89,7 +90,7 @@ public class ServiceDataStorage(DatabaseStackProvider databaseStackProvider) : I
 		}
 	}
 
-	async Task SaveEntry(ComponentEntry entry, IEnumerable<ComponentEntry> storedData, Guid moduleId)
+	async Task SaveEntry(DataComponentEntry entry, IEnumerable<DataComponentEntry> storedData, Guid moduleId)
 	{
 		var databaseStack = databaseStackProvider.ActiveStack ?? throw new InvalidOperationException("No active database stack found.");
 

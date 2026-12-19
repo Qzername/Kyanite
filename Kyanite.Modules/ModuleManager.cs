@@ -45,7 +45,7 @@ public class ModuleManager()
 		if (!ModuleTypes.TryGetValue(type, out Type? value))
 			throw new KyaniteModuleException($"Wrong module name: {type}, module is not registered in ModuleManager");
 
-		var addedModule = await databaseStack.ModuleRepository.AddAsync(new ComponentInformation()
+		var addedModule = await databaseStack.ModuleRepository.AddAsync(new DataComponent()
 		{
 			Name = name,
 			Type = type
@@ -115,7 +115,7 @@ public class ModuleManager()
 		foreach (var synchronizableField in synchronizableFields)
 		{
 			var value = synchronizableField.GetValue(module);
-			ComponentEntry fieldData = CreateDataInformation(synchronizableField.Name, value);
+			DataComponentEntry fieldData = CreateDataInformation(synchronizableField.Name, value);
 			await databaseStack.DataRepository.UpdateAsync(fieldData, module.ModuleId);
 		}
 	}
@@ -175,7 +175,7 @@ public class ModuleManager()
 			modules.Add(ConvertInformationToModule(moduleInformation));
 	}
 
-	Module ConvertInformationToModule(ComponentInformation componentInformation)
+	Module ConvertInformationToModule(DataComponent componentInformation)
 	{
 		if (_serviceProvider is null)
 			throw new KyaniteModuleException("Service provider is not available");
@@ -193,7 +193,7 @@ public class ModuleManager()
 		return (Module)instance;
 	}
 
-	ComponentEntry CreateDataInformation(string id, object? value)
+	DataComponentEntry CreateDataInformation(string id, object? value)
 		=> new()
 		{
 			Id = id,

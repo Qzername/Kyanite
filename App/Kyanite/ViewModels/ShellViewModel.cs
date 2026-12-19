@@ -2,7 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Kyanite.Controls.DialogSystem;
 using Kyanite.Core.Dialogs;
 using Kyanite.Core.Services;
-using Kyanite.Database;
+using Kyanite.Database.Services;
 using Kyanite.ViewModels.InitialConfiguration;
 using Kyanite.ViewModels.Main;
 using Microsoft.Extensions.DependencyInjection;

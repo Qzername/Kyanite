@@ -2,6 +2,7 @@ using Kyanite.Core.Dialogs;
 using Kyanite.Core.Logging;
 using Kyanite.Core.Services;
 using Kyanite.Database;
+using Kyanite.Database.Services;
 using Kyanite.Modules;
 using Kyanite.Services;
 using Kyanite.ViewModels;

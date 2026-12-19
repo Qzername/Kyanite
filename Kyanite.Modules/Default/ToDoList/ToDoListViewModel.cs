@@ -22,7 +22,7 @@ internal partial class ToDoListViewModel : Module
 	public ObservableCollection<ToDoElement> ToDoElements => _toDoElements;
 
 	public ToDoListViewModel(
-		ComponentInformation moduleInformation,
+		DataComponent moduleInformation,
 		IDialogService dialogService,
 		NotificationServiceProvider notificationServiceProvider,
 		IAppSettingsService appSettingsService)
