@@ -19,6 +19,8 @@ internal partial class KanbanViewModel(ModuleInformation moduleInformation, IDia
 			foreach (var column in _columns)
 				column.DialogService = _dialogService;
 
+			UpdateMoveAvailability();
+
 			return _columns;
 		}
 	}
@@ -46,6 +48,70 @@ internal partial class KanbanViewModel(ModuleInformation moduleInformation, IDia
 			Name = vm.Name.Trim(),
 			DialogService = _dialogService
 		});
+
+		UpdateMoveAvailability();
+	}
+
+	[RelayCommand]
+	void EditColumn(KanbanColumnViewModel column)
+	{
+		_dialogService.CreateBuilder()
+			.WithTitle("Edit column")
+			.WithSize(DialogSize.Responsive())
+			.WithViewModel(new AddKanbanColumnViewModel()
+			{
+				Name = column.Name
+			})
+			.AddCloseButton("Cancel")
+			.AddButton("Save", dialog => OnEditColumnDialogClosed(dialog, column))
+			.BuildAndShow();
+	}
+
+	static void OnEditColumnDialogClosed(Dialog dialog, KanbanColumnViewModel column)
+	{
+		if (dialog.ViewModel is not AddKanbanColumnViewModel vm ||
+			string.IsNullOrWhiteSpace(vm.Name))
+			return;
+
+		column.Name = vm.Name.Trim();
+	}
+
+	[RelayCommand]
+	void RemoveColumn(KanbanColumnViewModel column)
+	{
+		_columns.Remove(column);
+		UpdateMoveAvailability();
+	}
+
+	[RelayCommand]
+	void MoveColumnLeft(KanbanColumnViewModel column)
+	{
+		var index = _columns.IndexOf(column);
+		if (index <= 0)
+			return;
+
+		_columns.Move(index, index - 1);
+		UpdateMoveAvailability();
+	}
+
+	[RelayCommand]
+	void MoveColumnRight(KanbanColumnViewModel column)
+	{
+		var index = _columns.IndexOf(column);
+		if (index < 0 || index >= _columns.Count - 1)
+			return;
+
+		_columns.Move(index, index + 1);
+		UpdateMoveAvailability();
+	}
+
+	void UpdateMoveAvailability()
+	{
+		for (var i = 0; i < _columns.Count; i++)
+		{
+			_columns[i].CanMoveLeft = i > 0;
+			_columns[i].CanMoveRight = i < _columns.Count - 1;
+		}
 	}
 
 	[RelayCommand]

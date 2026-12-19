@@ -10,7 +10,10 @@ internal partial class KanbanColumnViewModel : ObservableObject
 {
 	internal IDialogService? DialogService { get; set; }
 
-	public string Name { get; set; } = string.Empty;
+	[ObservableProperty] string _name = string.Empty;
+	[ObservableProperty] bool _canMoveLeft;
+	[ObservableProperty] bool _canMoveRight;
+
 	public ObservableCollection<Item> Items { get; set; } = [];
 
 	[RelayCommand]
