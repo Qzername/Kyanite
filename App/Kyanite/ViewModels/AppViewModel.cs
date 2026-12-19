@@ -1,8 +1,6 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using CommunityToolkit.Mvvm.Input;
-using Kyanite.Controls.ErrorInformation;
-using Kyanite.Core.Dialogs;
 using Kyanite.Core.Logging;
 using Kyanite.Core.Services;
 using Kyanite.Database;
