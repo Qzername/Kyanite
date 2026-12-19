@@ -12,7 +12,16 @@ internal partial class KanbanViewModel(ModuleInformation moduleInformation, IDia
 	readonly IDialogService _dialogService = dialogService;
 
 	[Synchronize] ObservableCollection<KanbanColumnViewModel> _columns = [];
-	public ObservableCollection<KanbanColumnViewModel> Columns => _columns;
+	public ObservableCollection<KanbanColumnViewModel> Columns
+	{
+		get
+		{
+			foreach (var column in _columns)
+				column.DialogService = _dialogService;
+
+			return _columns;
+		}
+	}
 
 	[RelayCommand]
 	void AddColumn()
@@ -34,7 +43,8 @@ internal partial class KanbanViewModel(ModuleInformation moduleInformation, IDia
 
 		_columns.Add(new KanbanColumnViewModel()
 		{
-			Name = vm.Name.Trim()
+			Name = vm.Name.Trim(),
+			DialogService = _dialogService
 		});
 	}
 

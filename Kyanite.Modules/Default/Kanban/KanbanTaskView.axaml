@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="Kyanite.Modules.Default.Kanban.KanbanTaskView"
+<UserControl x:Class="Kyanite.Modules.Default.Kanban.KanbanTaskView"
              xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:views="using:Kyanite.Modules.Default.Kanban"
@@ -20,19 +20,31 @@
 	        Padding="10"
 	        CornerRadius="8"
 	        Background="{DynamicResource SurfaceRaised}"
+	        Classes="task-item"
 	        PointerCaptureLost="Task_PointerCaptureLost"
 	        PointerMoved="Task_PointerMoved"
 	        PointerPressed="Task_PointerPressed"
 	        PointerReleased="Task_PointerReleased">
 		<Border.ContextMenu>
-			<ContextMenu>
+			<ContextMenu Cursor="Hand">
+				<ContextMenu.Styles>
+					<!-- This does not work for some reason -->
+					<Style Selector="ContextMenu > MenuItem:pointerover">
+						<Setter Property="Background" Value="#33000000" />
+					</Style>
+				</ContextMenu.Styles>
+
+				<MenuItem Header="Edit"
+				          Command="{Binding $parent[ItemsControl].DataContext.EditTaskCommand}"
+				          CommandParameter="{Binding}" />
 				<MenuItem Header="Remove"
 				          Command="{Binding $parent[ItemsControl].DataContext.RemoveTaskCommand}"
 				          CommandParameter="{Binding}" />
+
 			</ContextMenu>
 		</Border.ContextMenu>
 		<Border.Styles>
-			<Style Selector="Border">
+			<Style Selector="Border.task-item">
 				<Setter Property="RenderTransform" Value="scale(1)" />
 				<Setter Property="Transitions">
 					<Transitions>
@@ -43,7 +55,7 @@
 				</Setter>
 			</Style>
 
-			<Style Selector="Border:pointerover">
+			<Style Selector="Border.task-item:pointerover">
 				<Setter Property="RenderTransform" Value="scale(1.05)" />
 			</Style>
 		</Border.Styles>
