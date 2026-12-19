@@ -1,6 +1,6 @@
 namespace Kyanite.Database;
 
-public interface IDataRepository
+public interface IComponentEntryRepository
 {
 	public Task<DataComponentEntry> AddAsync(DataComponentEntry data, Guid moduleId);
 	public Task<IEnumerable<DataComponentEntry>> GetAllAsync(Guid moduleId);

@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace Kyanite.Database.Default.Files;
 
-public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable) : IDataRepository
+public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable) : IComponentEntryRepository
 {
 	readonly string _databaseDirPath = databaseDirPath;
 	readonly LookupTable _lookupTable = lookupTable;

@@ -4,7 +4,7 @@ using Microsoft.Data.Sqlite;
 
 namespace Kyanite.Database.Default.Local;
 
-public class LocalDataRepository : IDataRepository
+public class LocalDataRepository : IComponentEntryRepository
 {
 	SqliteConnection? _sqliteConnection;
 	SqliteConnection SqliteConnection

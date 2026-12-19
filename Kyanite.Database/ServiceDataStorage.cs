@@ -14,13 +14,13 @@ public class ServiceDataStorage(DatabaseStackProvider databaseStackProvider) : I
 		ArgumentNullException.ThrowIfNull(serviceType);
 		var serviceTypeName = serviceType.FullName ?? throw new ArgumentException("Service type must have a full name.", nameof(serviceType));
 
-		var allModules = await databaseStack.ModuleRepository.GetAllAsync();
+		var allModules = await databaseStack.ComponentRepository.GetAllAsync();
 		var module = allModules.SingleOrDefault(x => x.Type == serviceTypeName);
 
 		if (module is null)
 			return new();
 
-		var data = await databaseStack.DataRepository.GetAllAsync(module.Id);
+		var data = await databaseStack.ComponentEntryRepository.GetAllAsync(module.Id);
 		object result = new T();
 		var targetType = typeof(T);
 
@@ -50,10 +50,10 @@ public class ServiceDataStorage(DatabaseStackProvider databaseStackProvider) : I
 
 		var serviceTypeName = serviceType.FullName ?? throw new ArgumentException("Service type must have a full name.", nameof(serviceType));
 
-		var allModules = await databaseStack.ModuleRepository.GetAllAsync();
+		var allModules = await databaseStack.ComponentRepository.GetAllAsync();
 		var module = allModules.SingleOrDefault(x => x.Type == serviceTypeName);
 
-		module ??= await databaseStack.ModuleRepository.AddAsync(
+		module ??= await databaseStack.ComponentRepository.AddAsync(
 			new DataComponent
 			{
 				Name = serviceType.Name,
@@ -61,7 +61,7 @@ public class ServiceDataStorage(DatabaseStackProvider databaseStackProvider) : I
 			}
 		);
 
-		var storedData = await databaseStack.DataRepository.GetAllAsync(module.Id);
+		var storedData = await databaseStack.ComponentEntryRepository.GetAllAsync(module.Id);
 
 		foreach (var property in data.GetType().GetProperties(BindingFlags.Instance | BindingFlags.Public))
 		{
@@ -95,8 +95,8 @@ public class ServiceDataStorage(DatabaseStackProvider databaseStackProvider) : I
 		var databaseStack = databaseStackProvider.ActiveStack ?? throw new InvalidOperationException("No active database stack found.");
 
 		if (storedData.Any(x => x.Id == entry.Id))
-			await databaseStack.DataRepository.UpdateAsync(entry, moduleId);
+			await databaseStack.ComponentEntryRepository.UpdateAsync(entry, moduleId);
 		else
-			await databaseStack.DataRepository.AddAsync(entry, moduleId);
+			await databaseStack.ComponentEntryRepository.AddAsync(entry, moduleId);
 	}
 }

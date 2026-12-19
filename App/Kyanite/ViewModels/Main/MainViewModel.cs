@@ -23,7 +23,6 @@ internal partial class MainViewModel : ViewModelBase
 	readonly IDialogService _dialogService;
 	readonly DatabaseStackProvider _databaseStackProvider;
 	readonly IAppSettingsService _appSettingsService;
-	readonly IReminderService _reminderService;
 	readonly IReportService _reportService;
 
 	[ObservableProperty] bool _isDataLoaded;
@@ -32,7 +31,7 @@ internal partial class MainViewModel : ViewModelBase
 	public ObservableCollection<Module> AllModules { get; } = [];
 	[ObservableProperty] Module? _selectedModule;
 
-	public MainViewModel(IServiceProvider serviceProvider, ModuleManager moduleManager, IDialogService dialogService, DatabaseStackProvider databaseStackProvider, IAppSettingsService appSettingsService, IReportService reportService, IReminderService reminderService)
+	public MainViewModel(IServiceProvider serviceProvider, ModuleManager moduleManager, IDialogService dialogService, DatabaseStackProvider databaseStackProvider, IAppSettingsService appSettingsService, IReportService reportService)
 	{
 		AllModules.Clear();
 
@@ -41,7 +40,6 @@ internal partial class MainViewModel : ViewModelBase
 		_dialogService = dialogService;
 		_databaseStackProvider = databaseStackProvider;
 		_appSettingsService = appSettingsService;
-		_reminderService = reminderService;
 		_reportService = reportService;
 
 		_ = PrepareModuleManager();
@@ -175,7 +173,7 @@ internal partial class MainViewModel : ViewModelBase
 				throw new KyaniteAppException("Stackproviders Active stack must be selected before module manager can be prepared");
 
 			if (!_moduleManager.IsStackPrepared)
-				await _moduleManager.Initialize(_serviceProvider, _databaseStackProvider.ActiveStack, appSettingsService.CurrentAppSettings.DatabaseInformation, _reminderService);
+				await _moduleManager.Initialize(_serviceProvider, _databaseStackProvider.ActiveStack, appSettingsService.CurrentAppSettings.DatabaseInformation);
 
 			AllModules.Replace(_moduleManager.Modules);
 

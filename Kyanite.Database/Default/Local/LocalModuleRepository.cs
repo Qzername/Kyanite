@@ -4,7 +4,7 @@ using Microsoft.Data.Sqlite;
 
 namespace Kyanite.Database.Default.Local;
 
-public class LocalModuleRepository : IModuleRepository
+public class LocalModuleRepository : IComponentRepository
 {
 	SqliteConnection? _sqliteConnection;
 	SqliteConnection SqliteConnection
@@ -26,8 +26,8 @@ public class LocalModuleRepository : IModuleRepository
 
 	public async Task<DataComponent> AddAsync(DataComponent module)
 	{
-		const string insertQuery = @"
-            INSERT INTO Modules (Id, Name, Type)
+		const string insertQuery = @$"
+            INSERT INTO {LocalDatabaseStack.MainComponentTableName} (Id, Name, Type)
             VALUES (@Id, @Name, @Type);";
 
 		var moduleWithId = module with { Id = Guid.NewGuid() };
@@ -46,14 +46,14 @@ public class LocalModuleRepository : IModuleRepository
 
 	public async Task<IEnumerable<DataComponent>> GetAllAsync()
 	{
-		var modules = await SqliteConnection.QueryAsync<DataComponent>("SELECT * FROM Modules;");
+		var modules = await SqliteConnection.QueryAsync<DataComponent>($"SELECT * FROM {LocalDatabaseStack.MainComponentTableName};");
 
 		return modules;
 	}
 
 	public async Task<DataComponent> GetSingleAsync(Guid id)
 	{
-		var module = await SqliteConnection.QuerySingleAsync<DataComponent>("SELECT * FROM Modules WHERE Id = @Id;", new { Id = id });
+		var module = await SqliteConnection.QuerySingleAsync<DataComponent>($"SELECT * FROM {LocalDatabaseStack.MainComponentTableName} WHERE Id = @Id;", new { Id = id });
 
 		return module;
 	}
@@ -61,7 +61,7 @@ public class LocalModuleRepository : IModuleRepository
 	public async Task<DataComponent> UpdateAsync(DataComponent module)
 	{
 		string updateQuery = @$"
-            UPDATE Modules
+            UPDATE {LocalDatabaseStack.MainComponentTableName}
             SET Name = @Name, Type = @Type
             WHERE Id = @Id;";
 
@@ -72,8 +72,8 @@ public class LocalModuleRepository : IModuleRepository
 
 	public async Task DeleteAsync(Guid id)
 	{
-		const string deleteQuery = @"
-            DELETE FROM Modules
+		const string deleteQuery = @$"
+            DELETE FROM {LocalDatabaseStack.MainComponentTableName}
             WHERE Id = @id;";
 
 		await SqliteConnection.ExecuteAsync(deleteQuery, new { id });

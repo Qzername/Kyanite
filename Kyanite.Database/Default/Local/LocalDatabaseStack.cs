@@ -7,6 +7,8 @@ namespace Kyanite.Database.Default.Local;
 public class LocalDatabaseStack()
 	: DatabaseStack(new LocalModuleRepository(), new LocalDataRepository())
 {
+	public const string MainComponentTableName = "Components";
+
 	protected const string DatabaseFilename = "database.db";
 
 	public override string FriendlyName => "Local";
@@ -15,8 +17,8 @@ public class LocalDatabaseStack()
 
 	public override async Task<bool> Prepare(Dictionary<string, string> data)
 	{
-		const string createModuleListTableQuery = @"
-              CREATE TABLE IF NOT EXISTS Modules (
+		const string createModuleListTableQuery = @$"
+              CREATE TABLE IF NOT EXISTS {MainComponentTableName} (
                   Id TEXT PRIMARY KEY,
                   Name TEXT NOT NULL,
                   Type TEXT NOT NULL
@@ -27,8 +29,8 @@ public class LocalDatabaseStack()
 
 		await connection.OpenAsync();
 
-		((LocalModuleRepository)ModuleRepository).Initialize(connection);
-		((LocalDataRepository)DataRepository).Initialize(connection);
+		((LocalModuleRepository)ComponentRepository).Initialize(connection);
+		((LocalDataRepository)ComponentEntryRepository).Initialize(connection);
 
 		await connection.ExecuteAsync(createModuleListTableQuery);
 
