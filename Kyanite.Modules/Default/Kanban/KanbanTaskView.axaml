@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="Kyanite.Modules.Default.Kanban.KanbanTaskView"
+<UserControl x:Class="Kyanite.Modules.Default.Kanban.KanbanTaskView"
              xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:views="using:Kyanite.Modules.Default.Kanban"
@@ -26,19 +26,14 @@
 	        PointerPressed="Task_PointerPressed"
 	        PointerReleased="Task_PointerReleased">
 		<Border.ContextMenu>
-			<ContextMenu Cursor="Hand">
-				<ContextMenu.Styles>
-					<!--  This does not work for some reason  -->
-					<Style Selector="ContextMenu &gt; MenuItem:pointerover">
-						<Setter Property="Background" Value="#33000000" />
-					</Style>
-				</ContextMenu.Styles>
-
+			<ContextMenu>
 				<MenuItem Header="Edit"
-				          Command="{Binding $parent[ItemsControl].DataContext.EditTaskCommand}"
+				          Cursor="Hand"
+				          Command="{Binding $parent[ItemsControl;1].DataContext.EditTaskCommand}"
 				          CommandParameter="{Binding}" />
 				<MenuItem Header="Remove"
-				          Command="{Binding $parent[ItemsControl].DataContext.RemoveTaskCommand}"
+				          Cursor="Hand"
+				          Command="{Binding $parent[ItemsControl;1].DataContext.RemoveTaskCommand}"
 				          CommandParameter="{Binding}" />
 
 			</ContextMenu>
