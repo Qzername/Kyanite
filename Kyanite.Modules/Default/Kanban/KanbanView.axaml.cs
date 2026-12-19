@@ -40,6 +40,7 @@ public partial class KanbanView : UserControl
 		finally
 		{
 			GhostItem.IsVisible = false;
+			DropIndicator.IsVisible = false;
 			source.Opacity = 1;
 			source.IsHitTestVisible = true;
 		}
@@ -50,11 +51,18 @@ public partial class KanbanView : UserControl
 		if (!e.DataTransfer.Contains(KanbanTaskView.ItemFormat))
 		{
 			e.DragEffects = DragDropEffects.None;
+			DropIndicator.IsVisible = false;
 			return;
 		}
 
 		var pointer = e.GetPosition(this);
 		GhostItem.RenderTransform = new TranslateTransform(pointer.X - _dragOffset.X, pointer.Y - _dragOffset.Y);
+
+		if (DataContext is KanbanViewModel { ShowDropIndicator: true } &&
+			TryGetDropTarget(e, out var columnView, out _, out var insertIndex))
+			ShowDropIndicator(columnView!, insertIndex);
+		else
+			DropIndicator.IsVisible = false;
 	}
 
 	void OnDrop(object? sender, DragEventArgs e)
@@ -63,8 +71,15 @@ public partial class KanbanView : UserControl
 			e.DataTransfer.TryGetValue(KanbanTaskView.ItemFormat) is not { } item)
 			return;
 
-		KanbanColumnView? columnView = null;
-		Point point = default;
+		if (!TryGetDropTarget(e, out var columnView, out _, out var insertIndex) ||
+			columnView?.DataContext is not KanbanColumnViewModel targetColumn)
+			return;
+
+		vm.MoveTask(item, targetColumn, insertIndex);
+	}
+
+	bool TryGetDropTarget(DragEventArgs e, out KanbanColumnView? columnView, out Point point, out int insertIndex)
+	{
 		foreach (var view in this.GetVisualDescendants().OfType<KanbanColumnView>())
 		{
 			var local = e.GetPosition(view);
@@ -73,14 +88,49 @@ public partial class KanbanView : UserControl
 
 			columnView = view;
 			point = local;
-			break;
+			insertIndex = FindInsertIndex(view, point);
+			return true;
 		}
 
-		if (columnView?.DataContext is not KanbanColumnViewModel targetColumn)
-			return;
+		columnView = null;
+		point = default;
+		insertIndex = 0;
+		return false;
+	}
 
-		var insertIndex = FindInsertIndex(columnView, point);
-		vm.MoveTask(item, targetColumn, insertIndex);
+	void ShowDropIndicator(KanbanColumnView columnView, int insertIndex)
+	{
+		var itemsControl = columnView.GetVisualDescendants().OfType<ItemsControl>().FirstOrDefault();
+		var itemsOrigin = itemsControl?.TranslatePoint(default, this);
+		if (itemsControl is null || itemsOrigin is not { } origin)
+		{
+			DropIndicator.IsVisible = false;
+			return;
+		}
+
+		var taskViews = columnView.GetVisualDescendants().OfType<KanbanTaskView>().ToList();
+		double y;
+		if (insertIndex < taskViews.Count)
+		{
+			var taskOrigin = taskViews[insertIndex].TranslatePoint(default, this);
+			if (taskOrigin is not { } t)
+			{
+				DropIndicator.IsVisible = false;
+				return;
+			}
+			y = Math.Max(origin.Y, t.Y - 4);
+		}
+		else
+		{
+			y = origin.Y + itemsControl.Bounds.Height;
+		}
+
+		var columnOrigin = columnView.TranslatePoint(default, this) ?? default;
+		y = Math.Clamp(y, columnOrigin.Y, columnOrigin.Y + columnView.Bounds.Height - DropIndicator.Height);
+
+		DropIndicator.Width = itemsControl.Bounds.Width;
+		DropIndicator.RenderTransform = new TranslateTransform(origin.X, y);
+		DropIndicator.IsVisible = true;
 	}
 
 	static int FindInsertIndex(KanbanColumnView columnView, Point point)

@@ -34,6 +34,15 @@
 			</StackPanel>
 		</ScrollViewer>
 
+		<Border x:Name="DropIndicator"
+		        Height="2"
+		        HorizontalAlignment="Left"
+		        VerticalAlignment="Top"
+		        Background="{DynamicResource Primary}"
+		        CornerRadius="1"
+		        IsHitTestVisible="False"
+		        IsVisible="False" />
+
 		<Border x:Name="GhostItem"
 		        HorizontalAlignment="Left"
 		        VerticalAlignment="Top"

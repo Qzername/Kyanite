@@ -2,14 +2,18 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Kyanite.Database;
 using Kyanite.Core.Dialogs;
+using Kyanite.Core.Services;
 using Kyanite.Modules.Default.Kanban.Dialogs;
 using System.Collections.ObjectModel;
 
 namespace Kyanite.Modules.Default.Kanban;
 
-internal partial class KanbanViewModel(ModuleInformation moduleInformation, IDialogService dialogService) : Module(moduleInformation)
+internal partial class KanbanViewModel(ModuleInformation moduleInformation, IDialogService dialogService, IAppSettingsService appSettingsService) : Module(moduleInformation)
 {
 	readonly IDialogService _dialogService = dialogService;
+	readonly IAppSettingsService _appSettingsService = appSettingsService;
+
+	internal bool ShowDropIndicator => _appSettingsService.CurrentAppSettings.ShowKanbanDropIndicator;
 
 	[Synchronize] ObservableCollection<KanbanColumnViewModel> _columns = [];
 	public ObservableCollection<KanbanColumnViewModel> Columns
