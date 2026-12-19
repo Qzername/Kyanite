@@ -1,4 +1,4 @@
-<UserControl x:Class="Kyanite.Modules.Default.Kanban.KanbanTaskView"
+﻿<UserControl x:Class="Kyanite.Modules.Default.Kanban.KanbanTaskView"
              xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:views="using:Kyanite.Modules.Default.Kanban"
@@ -28,8 +28,8 @@
 		<Border.ContextMenu>
 			<ContextMenu Cursor="Hand">
 				<ContextMenu.Styles>
-					<!-- This does not work for some reason -->
-					<Style Selector="ContextMenu > MenuItem:pointerover">
+					<!--  This does not work for some reason  -->
+					<Style Selector="ContextMenu &gt; MenuItem:pointerover">
 						<Setter Property="Background" Value="#33000000" />
 					</Style>
 				</ContextMenu.Styles>
