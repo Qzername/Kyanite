@@ -1,7 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using Kyanite.Exceptions;
 using Kyanite.Modules;
 using Kyanite.ViewModels;
-using System;
 using System.Collections.ObjectModel;
 
 namespace Kyanite.Controls.ModulePicker;
@@ -16,7 +16,7 @@ internal partial class ModulePickerViewModel : ViewModelBase
 	public ModulePickerViewModel(ModuleManager moduleManager)
 	{
 		if (!moduleManager.IsStackPrepared)
-			throw new Exception("Module manager is not initialized, even though it is expected to be");
+			throw new KyaniteAppException("Module manager is not initialized, even though it is expected to be");
 
 		string[] moduleTypeNames = [.. moduleManager.ModuleTypes.Keys];
 		ModuleList = new ObservableCollection<string>(moduleTypeNames);

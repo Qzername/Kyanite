@@ -83,20 +83,22 @@ internal partial class InitialConfigurationViewModel : ViewModelBase
 				var currentStack = pickDatabaseStackViewModel.GetPickedStack();
 
 				if (CurrentPageViewModel is not DatabaseInitializationViewModelBase initVm)
-					throw new Exception("Current ViewModel expected to be of type: " + nameof(DatabaseInitializationViewModelBase));
+					throw new KyaniteAppException("Current ViewModel expected to be of type: " + nameof(DatabaseInitializationViewModelBase));
 
 				_databaseStackProvider.SetStack(currentStack);
 
-				_appSettingsService.CurrentAppSettings.DatabaseInformation = initVm.GetData();
-				_appSettingsService.CurrentAppSettings.DatabaseStackType = currentStack.GetType().Name;
-				_appSettingsService.CurrentAppSettings.DatabaseInformationInitialized = true;
+				var currentAppSettings = _appSettingsService.CurrentAppSettings;
+
+				currentAppSettings.DatabaseInformation = initVm.GetData();
+				currentAppSettings.DatabaseStackType = currentStack.GetType().Name;
+				currentAppSettings.DatabaseInformationInitialized = true;
 
 				_appSettingsService.Save();
 
 				CurrentPageViewModel = finishedPageViewModel;
 				break;
 
-			default: throw new Exception("Unexpected page value");
+			default: throw new KyaniteAppException("Unexpected page value");
 		}
 	}
 }

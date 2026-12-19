@@ -1,15 +1,27 @@
 using Dapper;
+using Kyanite.Database.Exceptions;
 using Microsoft.Data.Sqlite;
 
 namespace Kyanite.Database.Default.Local;
 
 public class LocalDataRepository : IDataRepository
 {
-	SqliteConnection? sqliteConnection;
+	SqliteConnection? _sqliteConnection;
+	SqliteConnection SqliteConnection
+	{
+		get
+		{
+			if (_sqliteConnection is null)
+				throw new KyaniteDatabaseException("SQLite connection is not initialized. Call Initialize() before using the repository.");
+
+			return _sqliteConnection;
+		}
+		set => _sqliteConnection = value;
+	}
 
 	public void Initialize(SqliteConnection sqliteConnection)
 	{
-		this.sqliteConnection = sqliteConnection;
+		SqliteConnection = sqliteConnection;
 	}
 
 	public async Task<ComponentEntry> AddAsync(ComponentEntry data, Guid moduleId)
@@ -18,9 +30,7 @@ public class LocalDataRepository : IDataRepository
             INSERT INTO ""{moduleId}"" (Id, Value)
             VALUES (@Id, @Value);";
 
-		CheckForInitialization();
-
-		await sqliteConnection.ExecuteAsync(addQuery, data);
+		await SqliteConnection.ExecuteAsync(addQuery, data);
 
 		return data;
 	}
@@ -30,8 +40,6 @@ public class LocalDataRepository : IDataRepository
 		string getAllQuery = @$"
             SELECT Id, Value
             FROM ""{moduleId}"";";
-
-		CheckForInitialization();
 
 		return await sqliteConnection.QueryAsync<ComponentEntry>(getAllQuery);
 	}
@@ -43,8 +51,6 @@ public class LocalDataRepository : IDataRepository
             FROM ""{moduleId}""
             WHERE Id = @DataId;";
 
-		CheckForInitialization();
-
 		return await sqliteConnection.QuerySingleOrDefaultAsync<ComponentEntry>(getSingleQuery, dataId);
 	}
 
@@ -55,9 +61,7 @@ public class LocalDataRepository : IDataRepository
             SET Value = @Value
             WHERE Id = @Id;";
 
-		CheckForInitialization();
-
-		await sqliteConnection.ExecuteAsync(updateQuery, data);
+		await SqliteConnection.ExecuteAsync(updateQuery, data);
 		return data;
 	}
 
@@ -67,14 +71,6 @@ public class LocalDataRepository : IDataRepository
             DELETE FROM ""{moduleId}""
             WHERE Id = @DataId;";
 
-		CheckForInitialization();
-
-		return sqliteConnection.ExecuteAsync(deleteQuery, dataId);
-	}
-
-	void CheckForInitialization()
-	{
-		if (sqliteConnection is null)
-			throw new Exception("SQLite connection is not initialized. Call Initialize() before using the repository.");
+		return SqliteConnection.ExecuteAsync(deleteQuery, dataId);
 	}
 }

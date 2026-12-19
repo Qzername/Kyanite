@@ -3,17 +3,24 @@ using System.Reflection;
 namespace Kyanite.Database;
 
 /// <summary>
-/// reads and loads available databasestack implementation
+/// reads and loads available databasestack implementations
 /// </summary>
 public class DatabaseStackLoader
 {
 	const string DefaultDatabaseStackNamespace = "Kyanite.Database.Default";
+
+	public bool IsInitialized
+	{
+		get;
+		private set;
+	} = false;
 
 	public Dictionary<string, Type> DatabaseStackTypes { get; private set; } = [];
 
 	public DatabaseStackLoader()
 	{
 		LoadDatabaseStacksFromAssembly();
+		IsInitialized = true;
 	}
 
 	void LoadDatabaseStacksFromAssembly()

@@ -1,4 +1,5 @@
 using Kyanite.Core.Dialogs;
+using Kyanite.Core.Logging;
 using Kyanite.Core.Services;
 using Kyanite.Database;
 using Kyanite.Modules;
@@ -33,6 +34,10 @@ internal static class ServiceCollectionExtensions
 		collection.AddSingleton<ShellViewModelProvider>();
 
 		collection.AddTransient<MainViewModel>();
+
+		// --- misc ---
+
+		collection.AddSingleton<IReportService, ReportService>();
 
 		return collection;
 	}

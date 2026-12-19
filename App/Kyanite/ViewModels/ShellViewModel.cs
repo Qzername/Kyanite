@@ -1,10 +1,8 @@
 using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 using Kyanite.Controls.DialogSystem;
 using Kyanite.Core.Dialogs;
 using Kyanite.Core.Services;
 using Kyanite.Database;
-using Kyanite.Exceptions;
 using Kyanite.Services;
 using Kyanite.ViewModels.InitialConfiguration;
 using Kyanite.ViewModels.Main;
