@@ -1,89 +1,152 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Media;
+using Avalonia.VisualTree;
 
 namespace Kyanite.Modules.Default.Kanban;
 
 public partial class KanbanView : UserControl
 {
-	private static readonly DataFormat<Item> ItemFormat = DataFormat.CreateInProcessFormat<Item>("kyanite-kanban-item");
+	Point _dragOffset;
 
 	public KanbanView()
 	{
 		InitializeComponent();
-
 		AddHandler(DragDrop.DragOverEvent, OnDragOver);
 		AddHandler(DragDrop.DropEvent, OnDrop);
 	}
 
-	private async void Task_PointerPressed(object? sender, PointerPressedEventArgs e)
+	internal async Task StartDragAsync(Control source, Item item, PointerPressedEventArgs pressEvent, Point offset)
 	{
-		if (sender is not Control control || control.DataContext is not Item item)
-			return;
+		var origin = source.TranslatePoint(default, this) ?? default;
 
-		var data = new DataTransfer();
-		data.Add(DataTransferItem.Create(ItemFormat, item));
+		GhostItem.DataContext = item;
+		GhostItem.Width = source.Bounds.Width;
+		GhostItem.Height = source.Bounds.Height;
+		GhostItem.RenderTransform = new TranslateTransform(origin.X, origin.Y);
+		GhostItem.IsVisible = true;
 
-		await DragDrop.DoDragDropAsync(e, data, DragDropEffects.Move);
+		_dragOffset = offset;
+		source.Opacity = 0;
+		source.IsHitTestVisible = false;
+
+		try
+		{
+			var data = new DataTransfer();
+			data.Add(DataTransferItem.Create(KanbanTaskView.ItemFormat, item));
+			await DragDrop.DoDragDropAsync(pressEvent, data, DragDropEffects.Move);
+		}
+		finally
+		{
+			GhostItem.IsVisible = false;
+			DropIndicator.IsVisible = false;
+			source.Opacity = 1;
+			source.IsHitTestVisible = true;
+		}
 	}
 
-	private void OnDragOver(object? sender, DragEventArgs e)
+	void OnDragOver(object? sender, DragEventArgs e)
 	{
-		if (e.DataTransfer.TryGetValue(ItemFormat) is not null)
-			e.DragEffects = DragDropEffects.Move;
+		if (!e.DataTransfer.Contains(KanbanTaskView.ItemFormat))
+		{
+			e.DragEffects = DragDropEffects.None;
+			DropIndicator.IsVisible = false;
+			return;
+		}
+
+		var pointer = e.GetPosition(this);
+		GhostItem.RenderTransform = new TranslateTransform(pointer.X - _dragOffset.X, pointer.Y - _dragOffset.Y);
+
+		if (DataContext is KanbanViewModel { ShowDropIndicator: true } &&
+			TryGetDropTarget(e, out var columnView, out _, out var insertIndex))
+			ShowDropIndicator(columnView!, insertIndex);
 		else
-			e.DragEffects = DragDropEffects.None;
+			DropIndicator.IsVisible = false;
 	}
 
-	private void OnDrop(object? sender, DragEventArgs e)
+	void OnDrop(object? sender, DragEventArgs e)
 	{
-		var item = e.DataTransfer.TryGetValue(ItemFormat);
-
-		if (item is null)
-		{
-			e.DragEffects = DragDropEffects.None;
+		if (DataContext is not KanbanViewModel vm ||
+			e.DataTransfer.TryGetValue(KanbanTaskView.ItemFormat) is not { } item)
 			return;
-		}
 
-		if (e.Source is not Control source)
-		{
-			e.DragEffects = DragDropEffects.None;
+		if (!TryGetDropTarget(e, out var columnView, out _, out var insertIndex) ||
+			columnView?.DataContext is not KanbanColumnViewModel targetColumn)
 			return;
-		}
 
-		var targetColumn = FindColumn(source);
-
-		if (targetColumn is null)
-		{
-			e.DragEffects = DragDropEffects.None;
-			return;
-		}
-
-		if (DataContext is not KanbanViewModel viewModel)
-		{
-			e.DragEffects = DragDropEffects.None;
-			return;
-		}
-
-		foreach (var column in viewModel.Columns)
-			if (column.Items.Remove(item))
-				break;
-
-		targetColumn.Items.Add(item);
-		e.DragEffects = DragDropEffects.Move;
+		vm.MoveTask(item, targetColumn, insertIndex);
 	}
 
-	private static ColumnViewModel? FindColumn(Control control)
+	bool TryGetDropTarget(DragEventArgs e, out KanbanColumnView? columnView, out Point point, out int insertIndex)
 	{
-		Control? current = control;
-
-		while (current is not null)
+		foreach (var view in this.GetVisualDescendants().OfType<KanbanColumnView>())
 		{
-			if (current.DataContext is ColumnViewModel column)
-				return column;
+			var local = e.GetPosition(view);
+			if (!new Rect(view.Bounds.Size).Contains(local))
+				continue;
 
-			current = current.Parent as Control;
+			columnView = view;
+			point = local;
+			insertIndex = FindInsertIndex(view, point);
+			return true;
 		}
 
-		return null;
+		columnView = null;
+		point = default;
+		insertIndex = 0;
+		return false;
+	}
+
+	void ShowDropIndicator(KanbanColumnView columnView, int insertIndex)
+	{
+		var itemsControl = columnView.GetVisualDescendants().OfType<ItemsControl>().FirstOrDefault();
+		var itemsOrigin = itemsControl?.TranslatePoint(default, this);
+		if (itemsControl is null || itemsOrigin is not { } origin)
+		{
+			DropIndicator.IsVisible = false;
+			return;
+		}
+
+		var taskViews = columnView.GetVisualDescendants().OfType<KanbanTaskView>().ToList();
+		double y;
+		if (insertIndex < taskViews.Count)
+		{
+			var taskOrigin = taskViews[insertIndex].TranslatePoint(default, this);
+			if (taskOrigin is not { } t)
+			{
+				DropIndicator.IsVisible = false;
+				return;
+			}
+			y = Math.Max(origin.Y, t.Y - 4);
+		}
+		else
+		{
+			y = origin.Y + itemsControl.Bounds.Height;
+		}
+
+		var columnOrigin = columnView.TranslatePoint(default, this) ?? default;
+		y = Math.Clamp(y, columnOrigin.Y, columnOrigin.Y + columnView.Bounds.Height - DropIndicator.Height);
+
+		DropIndicator.Width = itemsControl.Bounds.Width;
+		DropIndicator.RenderTransform = new TranslateTransform(origin.X, y);
+		DropIndicator.IsVisible = true;
+	}
+
+	static int FindInsertIndex(KanbanColumnView columnView, Point point)
+	{
+		if (columnView.DataContext is not KanbanColumnViewModel column)
+			return 0;
+
+		var taskViews = columnView.GetVisualDescendants().OfType<KanbanTaskView>().ToList();
+		for (var i = 0; i < taskViews.Count && i < column.Items.Count; i++)
+		{
+			var taskView = taskViews[i];
+			var local = columnView.TranslatePoint(point, taskView);
+			if (local is { } p && p.Y < taskView.Bounds.Height / 2)
+				return i;
+		}
+
+		return column.Items.Count;
 	}
 }

@@ -1,7 +1,9 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+
 namespace Kyanite.Modules.Default.Kanban;
 
-internal class Item
+internal partial class Item : ObservableObject
 {
-	public string Name { get; set; }
-	public string Description { get; set; }
+	[ObservableProperty] string _name = string.Empty;
+	[ObservableProperty] string _description = string.Empty;
 }
