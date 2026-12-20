@@ -93,6 +93,58 @@ public class ReminderService : IReminderService
 		if (reminder.Time <= DateTimeOffset.Now)
 			await DeliverReminderAsync(reminder.Id);
 	}
+	public async Task<ReminderInfo[]> GetPlannedReminders()
+	{
+		await _initializationTask;
+		await gate.WaitAsync();
+
+		try
+		{
+			return reminders.Select(reminder => new ReminderInfo
+			{
+				Id = reminder.Id,
+				Title = reminder.Title,
+				Message = reminder.Message,
+				Time = reminder.Time
+			}).ToArray();
+		}
+		finally
+		{
+			gate.Release();
+		}
+	}
+
+	public async Task RemoveReminder(Guid id)
+	{
+		await _initializationTask;
+		await gate.WaitAsync();
+
+		try
+		{
+			var reminder = reminders.FirstOrDefault(item => item.Id == id);
+			if (reminder is null)
+				return;
+
+			reminders.Remove(reminder);
+			if (timers.Remove(id, out var timer))
+				timer.Dispose();
+
+			try
+			{
+				await SaveReminders();
+			}
+			catch
+			{
+				reminders.Add(reminder);
+				ScheduleLocked(reminder, reminder.Time - DateTimeOffset.Now);
+				throw;
+			}
+		}
+		finally
+		{
+			gate.Release();
+		}
+	}
 
 	void ScheduleLocked(ReminderInfo reminder, TimeSpan delay)
 	{
@@ -188,4 +240,5 @@ public class ReminderService : IReminderService
 
 		timers.Clear();
 	}
+
 }
