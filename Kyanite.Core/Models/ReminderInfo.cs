@@ -1,7 +1,7 @@
 
 namespace Kyanite.Core.Models;
 
-sealed class ReminderInfo
+public sealed class ReminderInfo
 {
 	public ReminderInfo() { }
 
