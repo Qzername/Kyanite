@@ -5,6 +5,8 @@
 	<Color x:Key="Destructive">#E5484D</Color>
 	<Color x:Key="Muted">#131313</Color>
 	<Color x:Key="Dialog">#111111</Color>
+	<Color x:Key="Surface">#1A1A1A</Color>
+	<Color x:Key="SurfaceRaised">#242424</Color>
 
 	<SolidColorBrush x:Key="Primary80"
 	                 Color="{DynamicResource Primary}"

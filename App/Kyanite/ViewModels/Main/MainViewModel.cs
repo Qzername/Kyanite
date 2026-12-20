@@ -73,13 +73,16 @@ internal partial class MainViewModel : ViewModelBase
 
 		var appSettings = _appSettingsService.CurrentAppSettings;
 
-		//Notification defaults
+		// General
+		appSettings.KeepRunningInBackground = vm.KeepRunningInBackground;
+
+		// Todo
 		appSettings.DueSoonThresholdMinutes = vm.DueSoonThresholdMinutes;
 		appSettings.EnableNotifications = vm.EnableNotifications;
 		appSettings.NotifyOnOverdue = vm.NotifyOnOverdue;
 
-		//Run in background setting
-		appSettings.KeepRunningInBackground = vm.KeepRunningInBackground;
+		// Kanban
+		appSettings.ShowKanbanDropIndicator = vm.ShowKanbanDropIndicator;
 
 		_appSettingsService.Save();
 	}

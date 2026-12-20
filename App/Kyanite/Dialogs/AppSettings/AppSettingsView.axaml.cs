@@ -29,4 +29,9 @@ public partial class AppSettingsView : UserControl
 	{
 		SelectCategory(TodoModulesCategory);
 	}
+
+	void KanbanClick(object? sender, RoutedEventArgs e)
+	{
+		SelectCategory(KanbanCategory);
+	}
 }

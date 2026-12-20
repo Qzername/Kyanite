@@ -1,0 +1,73 @@
+<UserControl x:Class="Kyanite.Modules.Default.Kanban.KanbanColumnView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:Kyanite.Modules.Default.Kanban"
+             xmlns:vm="using:Kyanite.Modules.Default.Kanban"
+             ClipToBounds="False"
+             x:DataType="vm:KanbanColumnViewModel">
+
+	<Border CornerRadius="12"
+	        Background="{DynamicResource Surface}"
+	        DragDrop.AllowDrop="True">
+		<Border.ContextMenu>
+			<ContextMenu>
+				<MenuItem Cursor="Hand"
+				          Header="Edit"
+				          Command="{Binding $parent[ItemsControl;1].DataContext.EditColumnCommand}"
+				          CommandParameter="{Binding}" />
+				<MenuItem Cursor="Hand"
+				          Header="Move left"
+				          IsVisible="{Binding CanMoveLeft}"
+				          Command="{Binding $parent[ItemsControl;1].DataContext.MoveColumnLeftCommand}"
+				          CommandParameter="{Binding}" />
+				<MenuItem Cursor="Hand"
+				          Header="Move right"
+				          IsVisible="{Binding CanMoveRight}"
+				          Command="{Binding $parent[ItemsControl;1].DataContext.MoveColumnRightCommand}"
+				          CommandParameter="{Binding}" />
+				<MenuItem Cursor="Hand"
+				          Header="Remove"
+				          Command="{Binding $parent[ItemsControl;1].DataContext.RemoveColumnCommand}"
+				          CommandParameter="{Binding}" />
+			</ContextMenu>
+		</Border.ContextMenu>
+
+		<Grid RowDefinitions="Auto,*,Auto">
+			<TextBlock Margin="12,12,12,12"
+			           FontFamily="{DynamicResource FontSans}"
+			           FontSize="16"
+			           FontWeight="Bold"
+			           Foreground="{DynamicResource Foreground}"
+			           Text="{Binding Name}"
+			           TextWrapping="Wrap" />
+
+			<Border Grid.Row="1"
+			        Margin="0,0"
+			        ClipToBounds="True">
+				<ScrollViewer Padding="12,4"
+				              HorizontalScrollBarVisibility="Disabled"
+				              VerticalScrollBarVisibility="Auto">
+					<ItemsControl ClipToBounds="False" ItemsSource="{Binding Items}">
+						<ItemsControl.ItemTemplate>
+							<DataTemplate>
+								<views:KanbanTaskView />
+							</DataTemplate>
+						</ItemsControl.ItemTemplate>
+					</ItemsControl>
+				</ScrollViewer>
+			</Border>
+
+			<Button Grid.Row="2"
+			        Height="32"
+			        Margin="12,8,12,12"
+			        HorizontalAlignment="Stretch"
+			        Background="{DynamicResource SurfaceRaised}"
+			        Content="+"
+			        Foreground="{DynamicResource Foreground}"
+			        HorizontalContentAlignment="Center"
+			        VerticalContentAlignment="Center"
+			        Command="{Binding $parent[ItemsControl].DataContext.ShowTaskInputCommand}"
+			        CommandParameter="{Binding}" />
+		</Grid>
+	</Border>
+</UserControl>
