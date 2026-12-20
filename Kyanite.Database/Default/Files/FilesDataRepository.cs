@@ -4,6 +4,9 @@ namespace Kyanite.Database.Default.Files;
 
 public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable) : IComponentEntryRepository
 {
+	const string NoteTextFieldName = "_text";
+	const string TypeJsonFieldName = "type";
+
 	readonly string _databaseDirPath = databaseDirPath;
 	readonly LookupTable _lookupTable = lookupTable;
 
@@ -14,13 +17,13 @@ public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable
 
 		if (module.Type == LookupTable.NotesModuleType)
 		{
-			await File.WriteAllTextAsync(path, JsonSerializer.Deserialize<string>(data.Value) ?? "");
+			await File.WriteAllTextAsync(path, JsonSerializer.Deserialize<string>(data.Value) ?? string.Empty);
 			return data;
 		}
 
 		var values = ReadJson(path);
-		values["type"] = JsonSerializer.SerializeToElement(module.Type);
-		values[GetKey(data.Id)] = JsonElement.Parse(data.Value);
+		values[TypeJsonFieldName] = JsonSerializer.SerializeToElement(module.Type);
+		values[data.Id] = JsonElement.Parse(data.Value);
 		await File.WriteAllTextAsync(path, JsonSerializer.Serialize(values));
 
 		return data;
@@ -36,16 +39,16 @@ public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable
 			[
 				new DataComponentEntry
 				{
-					Id = "_text",
+					Id = NoteTextFieldName,
 					Value = JsonSerializer.Serialize(File.ReadAllText(path))
 				}
 			]);
 
 		IEnumerable<DataComponentEntry> data = ReadJson(path)
-			.Where(pair => pair.Key != "type")
+			.Where(pair => pair.Key != TypeJsonFieldName)
 			.Select(pair => new DataComponentEntry
 			{
-				Id = $"_{pair.Key}",
+				Id = pair.Key,
 				Value = pair.Value.GetRawText()
 			});
 
@@ -59,25 +62,24 @@ public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable
 
 		if (module.Type == LookupTable.NotesModuleType)
 		{
-			if (dataId != "_text")
+			if (dataId != NoteTextFieldName)
 				throw new KeyNotFoundException($"Data '{dataId}' was not found for module '{moduleId}'.");
 
 			return new DataComponentEntry
 			{
-				Id = "_text",
+				Id = NoteTextFieldName,
 				Value = JsonSerializer.Serialize(File.ReadAllText(path))
 			};
 		}
 
 		var values = ReadJson(path);
-		var key = GetKey(dataId);
 
-		if (!values.TryGetValue(key, out var value))
+		if (!values.TryGetValue(dataId, out var value))
 			throw new KeyNotFoundException($"Data '{dataId}' was not found for module '{moduleId}'.");
 
 		return new DataComponentEntry
 		{
-			Id = $"_{key}",
+			Id = dataId,
 			Value = value.GetRawText()
 		};
 	}
@@ -89,13 +91,13 @@ public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable
 
 		if (module.Type == LookupTable.NotesModuleType)
 		{
-			await File.WriteAllTextAsync(path, JsonSerializer.Deserialize<string>(data.Value) ?? "");
+			await File.WriteAllTextAsync(path, JsonSerializer.Deserialize<string>(data.Value) ?? string.Empty);
 			return data;
 		}
 
 		var values = ReadJson(path);
-		values["type"] = JsonSerializer.SerializeToElement(module.Type);
-		values[GetKey(data.Id)] = JsonElement.Parse(data.Value);
+		values[TypeJsonFieldName] = JsonSerializer.SerializeToElement(module.Type);
+		values[data.Id] = JsonElement.Parse(data.Value);
 
 		await File.WriteAllTextAsync(path, JsonSerializer.Serialize(values));
 
@@ -109,13 +111,13 @@ public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable
 
 		if (module.Type == LookupTable.NotesModuleType)
 		{
-			await File.WriteAllTextAsync(path, "");
+			await File.WriteAllTextAsync(path, string.Empty);
 			return;
 		}
 
 		var values = ReadJson(path);
 
-		if (values.Remove(GetKey(dataId)))
+		if (values.Remove(dataId))
 			await File.WriteAllTextAsync(path, JsonSerializer.Serialize(values));
 	}
 
@@ -131,6 +133,4 @@ public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable
 
 		return JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(contents) ?? [];
 	}
-
-	static string GetKey(string dataId) => dataId.TrimStart('_');
 }
