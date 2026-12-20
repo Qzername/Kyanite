@@ -240,5 +240,4 @@ public class ReminderService : IReminderService
 
 		timers.Clear();
 	}
-
 }
