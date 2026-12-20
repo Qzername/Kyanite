@@ -6,5 +6,5 @@ public interface IReminderService
 {
 	public Task<ReminderInfo[]> GetPlannedReminders();
 	public Task PlanReminder(string title, string message, DateTimeOffset time);
-	public Task RemoveReminder(Guid id); 
+	public Task RemoveReminder(Guid id);
 }
