@@ -42,7 +42,7 @@ public class ModuleManager()
 		if (!ModuleTypes.TryGetValue(type, out Type? value))
 			throw new KyaniteModuleException($"Wrong module name: {type}, module is not registered in ModuleManager");
 
-		var addedModule = await databaseStack.ModuleRepository.AddAsync(new ModuleInformation()
+		var addedModule = await databaseStack.ComponentRepository.AddAsync(new DataComponent()
 		{
 			Name = name,
 			Type = type
@@ -57,7 +57,7 @@ public class ModuleManager()
 		{
 			var defaultFieldValue = synchronizableField.GetValue(module);
 			var dataInformation = CreateDataInformation(synchronizableField.Name, defaultFieldValue);
-			await databaseStack.DataRepository.AddAsync(dataInformation, addedModule.Id);
+			await databaseStack.ComponentEntryRepository.AddAsync(dataInformation, addedModule.Id);
 		}
 		modules.Add(module);
 		return module;
@@ -68,7 +68,7 @@ public class ModuleManager()
 		if (databaseStack is null)
 			throw new KyaniteModuleException("Module manager needs to be prepared before usage");
 
-		var data = await databaseStack.DataRepository.GetAllAsync(module.ModuleId);
+		var data = await databaseStack.ComponentEntryRepository.GetAllAsync(module.ModuleId);
 
 		var fields = module.GetType().GetFields(BindingFlags.NonPublic | BindingFlags.Instance);
 		var synchronizableFields = fields.Where(p => p.GetCustomAttributes(typeof(SynchronizeAttribute), true).Length > 0);
@@ -112,8 +112,8 @@ public class ModuleManager()
 		foreach (var synchronizableField in synchronizableFields)
 		{
 			var value = synchronizableField.GetValue(module);
-			DataInformation fieldData = CreateDataInformation(synchronizableField.Name, value);
-			await databaseStack.DataRepository.UpdateAsync(fieldData, module.ModuleId);
+			DataComponentEntry fieldData = CreateDataInformation(synchronizableField.Name, value);
+			await databaseStack.ComponentEntryRepository.UpdateAsync(fieldData, module.ModuleId);
 		}
 	}
 
@@ -132,7 +132,7 @@ public class ModuleManager()
 		if (!modules.Contains(module))
 			throw new KyaniteModuleException("Module not found");
 
-		await databaseStack.ModuleRepository.DeleteAsync(module.ModuleId);
+		await databaseStack.ComponentRepository.DeleteAsync(module.ModuleId);
 		modules.Remove(module);
 	}
 
@@ -166,23 +166,24 @@ public class ModuleManager()
 		if (!await databaseStack.Prepare(databaseStackData))
 			throw new KyaniteModuleException("Failed to prepare database stack");
 
-		var moduleInformations = await databaseStack.ModuleRepository.GetAllAsync();
+		var components = await databaseStack.ComponentRepository.GetAllAsync();
 
-		foreach (var moduleInformation in moduleInformations)
-			modules.Add(ConvertInformationToModule(moduleInformation));
+		foreach (var component in components)
+			if (ModuleTypes.ContainsKey(component.Type))
+				modules.Add(ConvertInformationToModule(component));
 	}
 
-	Module ConvertInformationToModule(ModuleInformation moduleInformation)
+	Module ConvertInformationToModule(DataComponent component)
 	{
 		if (_serviceProvider is null)
 			throw new KyaniteModuleException("Service provider is not available");
 
-		var moduleType = ModuleTypes[moduleInformation.Type];
+		var moduleType = ModuleTypes[component.Type];
 
 		if (moduleType is null)
 			throw new KyaniteModuleException("Module type does not exist in ModuleManager registry");
 
-		var instance = NativeActivator.CreateInstance(moduleType, _serviceProvider, moduleInformation);
+		var instance = NativeActivator.CreateInstance(moduleType, _serviceProvider, component);
 
 		if (instance is null)
 			throw new KyaniteModuleException("Failed to create module instance");
@@ -190,7 +191,7 @@ public class ModuleManager()
 		return (Module)instance;
 	}
 
-	DataInformation CreateDataInformation(string id, object? value)
+	static DataComponentEntry CreateDataInformation(string id, object? value)
 		=> new()
 		{
 			Id = id,

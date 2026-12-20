@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Kyanite.Database;
+using Kyanite.Database.Services;
 using Kyanite.Exceptions;
 using Microsoft.Extensions.DependencyInjection;
 using System;

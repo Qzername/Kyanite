@@ -1,6 +1,6 @@
 using System.Reflection;
 
-namespace Kyanite.Database;
+namespace Kyanite.Database.Services;
 
 /// <summary>
 /// reads and loads available databasestack implementations

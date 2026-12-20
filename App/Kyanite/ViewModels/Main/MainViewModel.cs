@@ -1,10 +1,10 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Kyanite.Controls.ErrorInformation;
 using Kyanite.Controls.ModulePicker;
 using Kyanite.Core.Dialogs;
 using Kyanite.Core.Logging;
 using Kyanite.Core.Services;
+using Kyanite.Database.Services;
 using Kyanite.Dialogs.AppSettings;
 using Kyanite.Exceptions;
 using Kyanite.Modules;

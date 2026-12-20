@@ -1,6 +1,5 @@
 using Kyanite.Core.Services;
 
-
 #if WINDOWS
 using Microsoft.Toolkit.Uwp.Notifications;
 #endif

@@ -1,9 +1,9 @@
 namespace Kyanite.Database;
 
-public abstract class DatabaseStack(IModuleRepository moduleRepository, IDataRepository dataRepository)
+public abstract class DatabaseStack(IComponentRepository moduleRepository, IComponentEntryRepository dataRepository)
 {
-	public readonly IModuleRepository ModuleRepository = moduleRepository;
-	public readonly IDataRepository DataRepository = dataRepository;
+	public readonly IComponentRepository ComponentRepository = moduleRepository;
+	public readonly IComponentEntryRepository ComponentEntryRepository = dataRepository;
 
 	public abstract string FriendlyName { get; }
 

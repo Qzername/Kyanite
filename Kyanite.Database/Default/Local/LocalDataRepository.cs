@@ -4,7 +4,7 @@ using Microsoft.Data.Sqlite;
 
 namespace Kyanite.Database.Default.Local;
 
-public class LocalDataRepository : IDataRepository
+public class LocalDataRepository : IComponentEntryRepository
 {
 	SqliteConnection? _sqliteConnection;
 	SqliteConnection SqliteConnection
@@ -24,7 +24,7 @@ public class LocalDataRepository : IDataRepository
 		SqliteConnection = sqliteConnection;
 	}
 
-	public async Task<DataInformation> AddAsync(DataInformation data, Guid moduleId)
+	public async Task<DataComponentEntry> AddAsync(DataComponentEntry data, Guid moduleId)
 	{
 		string addQuery = @$"
             INSERT INTO ""{moduleId}"" (Id, Value)
@@ -35,26 +35,31 @@ public class LocalDataRepository : IDataRepository
 		return data;
 	}
 
-	public async Task<IEnumerable<DataInformation>> GetAllAsync(Guid moduleId)
+	public async Task<IEnumerable<DataComponentEntry>> GetAllAsync(Guid moduleId)
 	{
 		string getAllQuery = @$"
             SELECT Id, Value
             FROM ""{moduleId}"";";
 
-		return await SqliteConnection.QueryAsync<DataInformation>(getAllQuery);
+		return await SqliteConnection.QueryAsync<DataComponentEntry>(getAllQuery);
 	}
 
-	public async Task<DataInformation> GetSingleAsync(string dataId, Guid moduleId)
+	public async Task<DataComponentEntry> GetSingleAsync(string dataId, Guid moduleId)
 	{
 		string getSingleQuery = @$"
             SELECT Id, Value
             FROM ""{moduleId}""
             WHERE Id = @DataId;";
 
-		return await SqliteConnection.QuerySingleOrDefaultAsync<DataInformation>(getSingleQuery, dataId) ?? throw new KyaniteDatabaseException("Data not found.");
+		var result = await SqliteConnection.QuerySingleOrDefaultAsync<DataComponentEntry>(getSingleQuery, dataId);
+
+		if (result is null)
+			throw new KyaniteDatabaseException("Component entry not found");
+
+		return result;
 	}
 
-	public async Task<DataInformation> UpdateAsync(DataInformation data, Guid moduleId)
+	public async Task<DataComponentEntry> UpdateAsync(DataComponentEntry data, Guid moduleId)
 	{
 		string updateQuery = @$"
             UPDATE ""{moduleId}""

@@ -5,7 +5,7 @@ using Kyanite.Database;
 
 namespace Kyanite.Modules.Default.Reminder;
 
-public partial class ReminderViewModel(ModuleInformation moduleInformation, NotificationServiceProvider notificationServiceProvider) : Module(moduleInformation)
+public partial class ReminderViewModel(DataComponent moduleInformation, NotificationServiceProvider notificationServiceProvider, IReminderService reminderService) : Module(moduleInformation)
 {
 	[ObservableProperty] string _notificationTitle = string.Empty;
 	[ObservableProperty] string _notificationDescription = string.Empty;
@@ -15,5 +15,6 @@ public partial class ReminderViewModel(ModuleInformation moduleInformation, Noti
 	{
 		var notificationService = notificationServiceProvider.ActiveService;
 		notificationService.Show(NotificationTitle, NotificationDescription);
+		reminderService.PlanReminder("test", "planned notification", DateTimeOffset.Now.AddSeconds(10));
 	}
 }

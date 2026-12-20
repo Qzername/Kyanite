@@ -8,7 +8,7 @@ using System.Collections.ObjectModel;
 
 namespace Kyanite.Modules.Default.Kanban;
 
-internal partial class KanbanViewModel(ModuleInformation moduleInformation, IDialogService dialogService, IAppSettingsService appSettingsService) : Module(moduleInformation)
+internal partial class KanbanViewModel(DataComponent moduleInformation, IDialogService dialogService, IAppSettingsService appSettingsService) : Module(moduleInformation)
 {
 	readonly IDialogService _dialogService = dialogService;
 	readonly IAppSettingsService _appSettingsService = appSettingsService;

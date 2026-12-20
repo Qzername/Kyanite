@@ -2,100 +2,102 @@ using System.Text.Json;
 
 namespace Kyanite.Database.Default.Files;
 
-public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable) : IDataRepository
+public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable) : IComponentEntryRepository
 {
+	const string NoteTextFieldName = "_text";
+	const string TypeJsonFieldName = "type";
+
 	readonly string _databaseDirPath = databaseDirPath;
 	readonly LookupTable _lookupTable = lookupTable;
 
-	public async Task<DataInformation> AddAsync(DataInformation data, Guid moduleId)
+	public async Task<DataComponentEntry> AddAsync(DataComponentEntry data, Guid moduleId)
 	{
 		var module = _lookupTable.GetById(moduleId);
 		var path = Path.Combine(_databaseDirPath, module.Path);
 
 		if (module.Type == LookupTable.NotesModuleType)
 		{
-			await File.WriteAllTextAsync(path, JsonSerializer.Deserialize<string>(data.Value) ?? "");
+			await File.WriteAllTextAsync(path, JsonSerializer.Deserialize<string>(data.Value) ?? string.Empty);
 			return data;
 		}
 
 		var values = ReadJson(path);
-		values["type"] = JsonSerializer.SerializeToElement(module.Type);
-		values[GetKey(data.Id)] = JsonElement.Parse(data.Value);
+		values[TypeJsonFieldName] = JsonSerializer.SerializeToElement(module.Type);
+		values[data.Id] = JsonElement.Parse(data.Value);
 		await File.WriteAllTextAsync(path, JsonSerializer.Serialize(values));
 
 		return data;
 	}
 
-	public Task<IEnumerable<DataInformation>> GetAllAsync(Guid moduleId)
+	public Task<IEnumerable<DataComponentEntry>> GetAllAsync(Guid moduleId)
 	{
 		var module = _lookupTable.GetById(moduleId);
 		var path = Path.Combine(_databaseDirPath, module.Path);
 
 		if (module.Type == LookupTable.NotesModuleType)
-			return Task.FromResult<IEnumerable<DataInformation>>(
+			return Task.FromResult<IEnumerable<DataComponentEntry>>(
 			[
-				new DataInformation
+				new DataComponentEntry
 				{
-					Id = "_text",
+					Id = NoteTextFieldName,
 					Value = JsonSerializer.Serialize(File.ReadAllText(path))
 				}
 			]);
 
-		IEnumerable<DataInformation> data = ReadJson(path)
-			.Where(pair => pair.Key != "type")
-			.Select(pair => new DataInformation
+		IEnumerable<DataComponentEntry> data = ReadJson(path)
+			.Where(pair => pair.Key != TypeJsonFieldName)
+			.Select(pair => new DataComponentEntry
 			{
-				Id = $"_{pair.Key}",
+				Id = pair.Key,
 				Value = pair.Value.GetRawText()
 			});
 
 		return Task.FromResult(data);
 	}
 
-	public async Task<DataInformation> GetSingleAsync(string dataId, Guid moduleId)
+	public async Task<DataComponentEntry> GetSingleAsync(string dataId, Guid moduleId)
 	{
 		var module = _lookupTable.GetById(moduleId);
 		var path = Path.Combine(_databaseDirPath, module.Path);
 
 		if (module.Type == LookupTable.NotesModuleType)
 		{
-			if (dataId != "_text")
+			if (dataId != NoteTextFieldName)
 				throw new KeyNotFoundException($"Data '{dataId}' was not found for module '{moduleId}'.");
 
-			return new DataInformation
+			return new DataComponentEntry
 			{
-				Id = "_text",
+				Id = NoteTextFieldName,
 				Value = JsonSerializer.Serialize(File.ReadAllText(path))
 			};
 		}
 
 		var values = ReadJson(path);
-		var key = GetKey(dataId);
 
-		if (!values.TryGetValue(key, out var value))
+		if (!values.TryGetValue(dataId, out var value))
 			throw new KeyNotFoundException($"Data '{dataId}' was not found for module '{moduleId}'.");
 
-		return new DataInformation
+		return new DataComponentEntry
 		{
-			Id = $"_{key}",
+			Id = dataId,
 			Value = value.GetRawText()
 		};
 	}
 
-	public async Task<DataInformation> UpdateAsync(DataInformation data, Guid moduleId)
+	public async Task<DataComponentEntry> UpdateAsync(DataComponentEntry data, Guid moduleId)
 	{
 		var module = _lookupTable.GetById(moduleId);
 		var path = Path.Combine(_databaseDirPath, module.Path);
 
 		if (module.Type == LookupTable.NotesModuleType)
 		{
-			await File.WriteAllTextAsync(path, JsonSerializer.Deserialize<string>(data.Value) ?? "");
+			await File.WriteAllTextAsync(path, JsonSerializer.Deserialize<string>(data.Value) ?? string.Empty);
 			return data;
 		}
 
 		var values = ReadJson(path);
-		values["type"] = JsonSerializer.SerializeToElement(module.Type);
-		values[GetKey(data.Id)] = JsonElement.Parse(data.Value);
+		values[TypeJsonFieldName] = JsonSerializer.SerializeToElement(module.Type);
+		values[data.Id] = JsonElement.Parse(data.Value);
 
 		await File.WriteAllTextAsync(path, JsonSerializer.Serialize(values));
 
@@ -109,13 +111,13 @@ public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable
 
 		if (module.Type == LookupTable.NotesModuleType)
 		{
-			await File.WriteAllTextAsync(path, "");
+			await File.WriteAllTextAsync(path, string.Empty);
 			return;
 		}
 
 		var values = ReadJson(path);
 
-		if (values.Remove(GetKey(dataId)))
+		if (values.Remove(dataId))
 			await File.WriteAllTextAsync(path, JsonSerializer.Serialize(values));
 	}
 
@@ -131,6 +133,4 @@ public class FilesDataRepository(string databaseDirPath, LookupTable lookupTable
 
 		return JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(contents) ?? [];
 	}
-
-	static string GetKey(string dataId) => dataId.TrimStart('_');
 }

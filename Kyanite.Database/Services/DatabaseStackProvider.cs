@@ -1,19 +1,17 @@
 using Kyanite.Core.Services;
-using Kyanite.Database;
-using Kyanite.Exceptions;
+using Kyanite.Database.Exceptions;
 using Microsoft.Extensions.DependencyInjection;
-using System;
 
-namespace Kyanite.Services;
+namespace Kyanite.Database.Services;
 
-internal class DatabaseStackProvider
+public class DatabaseStackProvider
 {
 	public DatabaseStack? ActiveStack { get; private set; }
 
 	public DatabaseStackProvider(IServiceProvider serviceProvider, IAppSettingsService appSettingsService, DatabaseStackLoader databaseStackLoader)
 	{
 		if (!databaseStackLoader.IsInitialized)
-			throw new KyaniteAppException("DatabaseStackLoader is not initialized");
+			throw new KyaniteDatabaseException("DatabaseStackLoader is not initialized");
 
 		if (!appSettingsService.CurrentAppSettings.DatabaseInformationInitialized)
 			return;
@@ -29,7 +27,7 @@ internal class DatabaseStackProvider
 	void LoadStack(IServiceProvider serviceProvider, IAppSettingsService appSettingsService, DatabaseStackLoader databaseStackLoader)
 	{
 		if (string.IsNullOrEmpty(appSettingsService.CurrentAppSettings.DatabaseStackType))
-			throw new KyaniteAppException("DatabaseStackType expected to be set in appSettings");
+			throw new KyaniteDatabaseException("DatabaseStackType expected to be set in appSettings");
 
 		if (!databaseStackLoader.DatabaseStackTypes.TryGetValue(appSettingsService.CurrentAppSettings.DatabaseStackType, out var stackType))
 		{
