@@ -1,4 +1,4 @@
-﻿<Window x:Class="Kyanite.Views.MainWindow"
+<Window x:Class="Kyanite.Views.MainWindow"
         xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -24,10 +24,10 @@
 			<Setter Property="IsVisible" Value="False" />
 		</Style>
 		<!--  Hide full screen button (not the maximalize window)  -->
-		<Style Selector="Window.custom-titlebar WindowDrawnDecorations /template/ Button#PART_FullScreenButton">
+		<Style Selector="WindowDrawnDecorations /template/ Button#PART_FullScreenButton">
 			<Setter Property="IsVisible" Value="False" />
 		</Style>
-		<Style Selector="Window.custom-titlebar WindowDrawnDecorations /template/ StackPanel#PART_OverlayPanel">
+		<Style Selector="WindowDrawnDecorations /template/ StackPanel#PART_OverlayPanel">
 			<Setter Property="HorizontalAlignment" Value="Right" />
 			<Setter Property="VerticalAlignment" Value="Center" />
 			<!--  this fixes gap between last button and edge  -->
