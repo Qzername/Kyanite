@@ -1,55 +1,74 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+﻿<UserControl x:Class="Kyanite.Modules.Default.ActivityTracker.ActivityTrackerView"
+             xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:at="using:Kyanite.Modules.Default.ActivityTracker"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             d:DesignHeight="450"
+             d:DesignWidth="800"
+             mc:Ignorable="d">
+	<StackPanel Margin="10" Spacing="10">
 
-			 xmlns:at="using:Kyanite.Modules.Default.ActivityTracker"
-
-			 x:Class="Kyanite.Modules.Default.ActivityTracker.ActivityTrackerView">
-	<StackPanel Spacing="10" Margin="10">
-
-		<Border Background="Gray" CornerRadius="6" Padding="10">
+		<Border Padding="10"
+		        CornerRadius="6"
+		        Background="Gray">
 			<StackPanel>
-				<TextBlock Text="Activity Monitor" FontSize="16" FontWeight="SemiBold"/>
-				<at:ActivityMonitorControl
-					Activities="{Binding Activities}"
-					SelectedDayActivities="{Binding SelectedDayActivities}"
-					SelectedDate="{Binding SelectedDate}"/>
+				<TextBlock FontSize="16"
+				           FontWeight="SemiBold"
+				           Text="Activity Monitor" />
+				<at:ActivityMonitorControl Activities="{Binding Activities}"
+				                           SelectedDate="{Binding SelectedDate}"
+				                           SelectedDayActivities="{Binding SelectedDayActivities}" />
 			</StackPanel>
 		</Border>
 
-		<Border Background="Gray" CornerRadius="6" Padding="10">
+		<Border Padding="10"
+		        CornerRadius="6"
+		        Background="Gray">
 			<StackPanel>
-				<TextBlock Text="Add new activity" FontSize="16" FontWeight="SemiBold"/>
-				<TextBox Text="{Binding ActivityName}" Margin="0,5" PlaceholderText="Name"/>		
-				<TextBox Text="{Binding Description}" Margin="0,0,0,5" PlaceholderText="Description"/>
-				<Button Command="{Binding AddNewActivityCommand}" Content="Add" HorizontalAlignment="Stretch"/>
+				<TextBlock FontSize="16"
+				           FontWeight="SemiBold"
+				           Text="Add new activity" />
+				<TextBox Margin="0,5"
+				         PlaceholderText="Name"
+				         Text="{Binding ActivityName}" />
+				<TextBox Margin="0,0,0,5"
+				         PlaceholderText="Description"
+				         Text="{Binding Description}" />
+				<Button HorizontalAlignment="Stretch"
+				        Content="Add"
+				        Command="{Binding AddNewActivityCommand}" />
 			</StackPanel>
 		</Border>
-		
-		<Border Background="Gray" CornerRadius="6" Padding="10">
+
+		<Border Padding="10"
+		        CornerRadius="6"
+		        Background="Gray">
 			<StackPanel>
-				<TextBlock Text="Recent activity" FontSize="16" FontWeight="SemiBold"/>
+				<TextBlock FontSize="16"
+				           FontWeight="SemiBold"
+				           Text="Recent activity" />
 
 				<ItemsControl x:Name="ActivityList" ItemsSource="{Binding SelectedDayActivities}">
 					<ItemsControl.ItemsPanel>
 						<ItemsPanelTemplate>
-							<StackPanel HorizontalAlignment="Stretch"/>
+							<StackPanel HorizontalAlignment="Stretch" />
 						</ItemsPanelTemplate>
 					</ItemsControl.ItemsPanel>
 
 					<ItemsControl.ItemTemplate>
 						<DataTemplate>
 							<DockPanel HorizontalAlignment="Stretch">
-								<Button DockPanel.Dock="Right"
-										Command="{Binding #ActivityList.DataContext.RemoveActivityCommand}"
-										CommandParameter="{Binding}"
-										Content="Remove" />
+								<Button Content="Remove"
+								        DockPanel.Dock="Right"
+								        Command="{Binding #ActivityList.DataContext.RemoveActivityCommand}"
+								        CommandParameter="{Binding}" />
 
 								<StackPanel DockPanel.Dock="Left">
-									<TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold"/>
-									<TextBlock Text="{Binding Description}"/>
+									<TextBlock FontSize="16"
+									           FontWeight="SemiBold"
+									           Text="{Binding Name}" />
+									<TextBlock Text="{Binding Description}" />
 								</StackPanel>
 
 							</DockPanel>

@@ -4,8 +4,8 @@ namespace Kyanite.Modules.Default.ActivityTracker;
 
 public partial class ActivityTrackerView : UserControl
 {
-    public ActivityTrackerView()
-    {
-        InitializeComponent();
-    }
+	public ActivityTrackerView()
+	{
+		InitializeComponent();
+	}
 }
