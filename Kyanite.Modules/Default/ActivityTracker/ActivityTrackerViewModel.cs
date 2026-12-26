@@ -7,7 +7,7 @@ namespace Kyanite.Modules.Default.ActivityTracker;
 
 public partial class ActivityTrackerViewModel(DataComponent moduleInformation) : Module(moduleInformation)
 {
-	[ObservableProperty]
+	[ObservableProperty, Synchronize]
 	ObservableCollection<Activity> _activities = [];
 
 	[ObservableProperty] DateOnly _selectedDate = DateOnly.FromDateTime(DateTime.Today);
@@ -26,9 +26,16 @@ public partial class ActivityTrackerViewModel(DataComponent moduleInformation) :
 			new()
 			{
 				Date = SelectedDate,
-				Name = Name,
+				Name = ActivityName,
 				Description = Description
 			}
 		);
+	}
+
+	[RelayCommand]
+	void RemoveActivity(object activityObj)
+	{
+		Activity activity = (Activity)activityObj;
+		Activities.Remove(activity);
 	}
 }

@@ -15,7 +15,7 @@
 				<at:ActivityMonitorControl
 					Activities="{Binding Activities}"
 					SelectedDayActivities="{Binding SelectedDayActivities}"
-					SelectedDate="{Binding SelectedDay, Mode=OneWayToSource}"/>
+					SelectedDate="{Binding SelectedDate}"/>
 			</StackPanel>
 		</Border>
 
@@ -32,21 +32,27 @@
 			<StackPanel>
 				<TextBlock Text="Recent activity" FontSize="16" FontWeight="SemiBold"/>
 
-				<ItemsControl ItemsSource="{Binding SelectedDayActivities}">
+				<ItemsControl x:Name="ActivityList" ItemsSource="{Binding SelectedDayActivities}">
 					<ItemsControl.ItemsPanel>
 						<ItemsPanelTemplate>
-							<StackPanel/>
+							<StackPanel HorizontalAlignment="Stretch"/>
 						</ItemsPanelTemplate>
 					</ItemsControl.ItemsPanel>
 
 					<ItemsControl.ItemTemplate>
 						<DataTemplate>
-							<Border>
-								<StackPanel>
+							<DockPanel HorizontalAlignment="Stretch">
+								<Button DockPanel.Dock="Right"
+										Command="{Binding #ActivityList.DataContext.RemoveActivityCommand}"
+										CommandParameter="{Binding}"
+										Content="Remove" />
+
+								<StackPanel DockPanel.Dock="Left">
 									<TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold"/>
 									<TextBlock Text="{Binding Description}"/>
 								</StackPanel>
-							</Border>
+
+							</DockPanel>
 						</DataTemplate>
 					</ItemsControl.ItemTemplate>
 				</ItemsControl>

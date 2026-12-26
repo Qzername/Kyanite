@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Threading;
 
 namespace Kyanite.Modules.Default.ActivityTracker;
 
@@ -19,9 +21,19 @@ public sealed class ActivityMonitorControl : Control
 	private const double HoverStrokeThickness = 1.5;
 	private const double SelectedStrokeThickness = 2;
 
+	private static readonly IBrush BrushLevel0 = Brush.Parse("#161B22");
+	private static readonly IBrush BrushLevel1 = Brush.Parse("#0E4429");
+	private static readonly IBrush BrushLevel2 = Brush.Parse("#006D32");
+	private static readonly IBrush BrushLevel3 = Brush.Parse("#26A641");
+	private static readonly IBrush BrushLevel4 = Brush.Parse("#39D353");
+
+	private static readonly Pen HoverPen = new(Brushes.White, HoverStrokeThickness);
+	private static readonly Pen SelectedPen = new(Brushes.DodgerBlue, SelectedStrokeThickness);
+
 	private readonly record struct Cell(Rect Rect, DateOnly Date, int Count, string? LastName);
 
 	private readonly List<Cell> _cells = [];
+	private INotifyCollectionChanged? _subscribedCollection;
 	private DateOnly? _hovered;
 
 	public static readonly StyledProperty<IEnumerable<Activity>?> ActivitiesProperty =
@@ -65,8 +77,30 @@ public sealed class ActivityMonitorControl : Control
 	{
 		base.OnPropertyChanged(change);
 
-		if (change.Property == ActivitiesProperty || change.Property == SelectedDateProperty)
+		if (change.Property == ActivitiesProperty)
+		{
+			UpdateCollectionSubscription(change.NewValue as INotifyCollectionChanged);
 			SyncSelectedDayActivities();
+			InvalidateVisual();
+		}
+		else if (change.Property == SelectedDateProperty)
+			SyncSelectedDayActivities();
+	}
+
+	protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+	{
+		base.OnAttachedToVisualTree(e);
+
+		UpdateCollectionSubscription(Activities as INotifyCollectionChanged);
+		SyncSelectedDayActivities();
+		InvalidateVisual();
+	}
+
+	protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+	{
+		base.OnDetachedFromVisualTree(e);
+
+		UpdateCollectionSubscription(null);
 	}
 
 	protected override Size MeasureOverride(Size availableSize) => new(Weeks * CellPitch - CellGap, DaysPerWeek * CellPitch - CellGap);
@@ -84,8 +118,6 @@ public sealed class ActivityMonitorControl : Control
 
 		// Anchor to the start of the current week, then step back (Weeks - 1) full weeks.
 		var start = today.AddDays(-(int)today.DayOfWeek - (Weeks - 1) * DaysPerWeek);
-		var hoverPen = new Pen(Brushes.White, HoverStrokeThickness);
-		var selectedPen = new Pen(Brushes.DodgerBlue, SelectedStrokeThickness);
 
 		for (int w = 0; w < Weeks; w++)
 			for (int d = 0; d < DaysPerWeek; d++)
@@ -103,9 +135,9 @@ public sealed class ActivityMonitorControl : Control
 				context.DrawRectangle(BrushFor(info.Count), null, rounded);
 
 				if (date == SelectedDate)
-					context.DrawRectangle(null, selectedPen, rounded);
+					context.DrawRectangle(null, SelectedPen, rounded);
 				else if (date == _hovered)
-					context.DrawRectangle(null, hoverPen, rounded);
+					context.DrawRectangle(null, HoverPen, rounded);
 
 				_cells.Add(new Cell(rect, date, info.Count, info.Name));
 			}
@@ -153,6 +185,36 @@ public sealed class ActivityMonitorControl : Control
 		InvalidateVisual();
 	}
 
+	private void UpdateCollectionSubscription(INotifyCollectionChanged? next)
+	{
+		if (ReferenceEquals(_subscribedCollection, next))
+			return;
+
+		if (_subscribedCollection is not null)
+			_subscribedCollection.CollectionChanged -= OnActivitiesCollectionChanged;
+
+		_subscribedCollection = next;
+
+		if (_subscribedCollection is not null)
+			_subscribedCollection.CollectionChanged += OnActivitiesCollectionChanged;
+	}
+
+	private void OnActivitiesCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+	{
+		if (!Dispatcher.UIThread.CheckAccess())
+		{
+			Dispatcher.UIThread.Post(() =>
+			{
+				SyncSelectedDayActivities();
+				InvalidateVisual();
+			});
+			return;
+		}
+
+		SyncSelectedDayActivities();
+		InvalidateVisual();
+	}
+
 	private void SyncSelectedDayActivities()
 	{
 		SelectedDayActivities = Activities?
@@ -163,10 +225,10 @@ public sealed class ActivityMonitorControl : Control
 	//TODO: make it customizable
 	private static IBrush BrushFor(int count) => count switch
 	{
-		0 => Brush.Parse("#161B22"),
-		1 => Brush.Parse("#0E4429"),
-		2 => Brush.Parse("#006D32"),
-		3 => Brush.Parse("#26A641"),
-		_ => Brush.Parse("#39D353")
+		0 => BrushLevel0,
+		1 => BrushLevel1,
+		2 => BrushLevel2,
+		3 => BrushLevel3,
+		_ => BrushLevel4
 	};
 }
