@@ -20,11 +20,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Kyanite\" />
     <Folder Include="Database\" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\App\Kyanite\Kyanite.csproj" />
     <ProjectReference Include="..\Kyanite.Modules\Kyanite.Modules.csproj" />
   </ItemGroup>
 
