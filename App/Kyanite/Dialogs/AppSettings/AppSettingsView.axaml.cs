@@ -13,11 +13,9 @@ public partial class AppSettingsView : UserControl
 
 	void SelectCategory(Control category)
 	{
-		var content = (SettingsScrollViewer.Content as Control)!;
+		var position = category.TranslatePoint(new Point(0, 0), SettingsScrollViewer)!;
 
-		var position = category.TranslatePoint(new Point(0, 0), content)!;
-
-		SettingsScrollViewer.Offset = new Vector(SettingsScrollViewer.Offset.X, position.Value.Y);
+		SettingsScrollViewer.Offset = new Vector(SettingsScrollViewer.Offset.X, SettingsScrollViewer.Offset.Y + position.Value.Y);
 	}
 
 	void GeneralClick(object? sender, RoutedEventArgs e)
