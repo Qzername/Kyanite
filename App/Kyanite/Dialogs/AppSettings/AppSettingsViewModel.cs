@@ -13,6 +13,7 @@ internal partial class AppSettingsViewModel : ViewModelBase
 	[ObservableProperty] bool _notifyOnOverdue;
 	[ObservableProperty] bool _keepRunningInBackground;
 	[ObservableProperty] bool _showKanbanDropIndicator;
+	[ObservableProperty] bool _useNativeTitleBar;
 
 	public bool IsDesktop => Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime;
 
@@ -23,5 +24,6 @@ internal partial class AppSettingsViewModel : ViewModelBase
 		NotifyOnOverdue = settings.CurrentAppSettings.NotifyOnOverdue;
 		KeepRunningInBackground = settings.CurrentAppSettings.KeepRunningInBackground;
 		ShowKanbanDropIndicator = settings.CurrentAppSettings.ShowKanbanDropIndicator;
+		UseNativeTitleBar = settings.CurrentAppSettings.UseNativeTitleBar;
 	}
 }

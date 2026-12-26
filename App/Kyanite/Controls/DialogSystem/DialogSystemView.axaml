@@ -39,13 +39,11 @@
 				</ItemsControl.ItemTemplate>
 			</ItemsControl>
 
-			<ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-				<ContentControl Content="{Binding DialogService.CurrentDialog.ViewModel}">
-					<ContentControl.DataTemplates>
-						<viewLocators:MainViewLocator />
-					</ContentControl.DataTemplates>
-				</ContentControl>
-			</ScrollViewer>
+			<ContentControl Content="{Binding DialogService.CurrentDialog.ViewModel}">
+				<ContentControl.DataTemplates>
+					<viewLocators:MainViewLocator />
+				</ContentControl.DataTemplates>
+			</ContentControl>
 		</DockPanel>
 	</Panel>
 </UserControl>

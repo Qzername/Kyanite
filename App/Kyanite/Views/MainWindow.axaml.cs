@@ -8,4 +8,13 @@ public partial class MainWindow : Window
 	{
 		InitializeComponent();
 	}
+
+	public void ApplyTitleBarMode(bool useNativeTitleBar)
+	{
+		var useCustomTitleBar = !useNativeTitleBar;
+
+		ExtendClientAreaToDecorationsHint = useCustomTitleBar;
+		Classes.Set("custom-titlebar", useCustomTitleBar);
+		CustomTitleBar.IsVisible = useCustomTitleBar;
+	}
 }
