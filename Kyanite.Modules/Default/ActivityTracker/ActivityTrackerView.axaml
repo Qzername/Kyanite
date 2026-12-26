@@ -14,22 +14,42 @@
 				<TextBlock Text="Activity Monitor" FontSize="16" FontWeight="SemiBold"/>
 				<at:ActivityMonitorControl
 					Activities="{Binding Activities}"
-					SelectedDayActivities="{Binding SelectedDayActivities}"/>
+					SelectedDayActivities="{Binding SelectedDayActivities}"
+					SelectedDate="{Binding SelectedDay, Mode=OneWayToSource}"/>
 			</StackPanel>
 		</Border>
 
 		<Border Background="Gray" CornerRadius="6" Padding="10">
 			<StackPanel>
 				<TextBlock Text="Add new activity" FontSize="16" FontWeight="SemiBold"/>
-				<TextBox Margin="0,5" PlaceholderText="Name"/>		
-				<TextBox Margin="0,0,0,5" PlaceholderText="Description"/>
-				<Button Content="Add" HorizontalAlignment="Stretch"/>
+				<TextBox Text="{Binding ActivityName}" Margin="0,5" PlaceholderText="Name"/>		
+				<TextBox Text="{Binding Description}" Margin="0,0,0,5" PlaceholderText="Description"/>
+				<Button Command="{Binding AddNewActivityCommand}" Content="Add" HorizontalAlignment="Stretch"/>
 			</StackPanel>
 		</Border>
 		
 		<Border Background="Gray" CornerRadius="6" Padding="10">
 			<StackPanel>
 				<TextBlock Text="Recent activity" FontSize="16" FontWeight="SemiBold"/>
+
+				<ItemsControl ItemsSource="{Binding SelectedDayActivities}">
+					<ItemsControl.ItemsPanel>
+						<ItemsPanelTemplate>
+							<StackPanel/>
+						</ItemsPanelTemplate>
+					</ItemsControl.ItemsPanel>
+
+					<ItemsControl.ItemTemplate>
+						<DataTemplate>
+							<Border>
+								<StackPanel>
+									<TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold"/>
+									<TextBlock Text="{Binding Description}"/>
+								</StackPanel>
+							</Border>
+						</DataTemplate>
+					</ItemsControl.ItemTemplate>
+				</ItemsControl>
 			</StackPanel>
 		</Border>
 	</StackPanel>

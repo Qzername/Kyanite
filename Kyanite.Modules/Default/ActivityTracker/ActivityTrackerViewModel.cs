@@ -1,33 +1,34 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Kyanite.Database;
 using System.Collections.ObjectModel;
 
 namespace Kyanite.Modules.Default.ActivityTracker;
 
-internal class ActivityTrackerViewModel(DataComponent moduleInformation) : Module(moduleInformation)
+public partial class ActivityTrackerViewModel(DataComponent moduleInformation) : Module(moduleInformation)
 {
-	public ObservableCollection<Activity> Activities => [
-		new Activity()
-		{
-			Date = DateOnly.FromDateTime(DateTime.Today),
-			Description = "test desc",
-			Name = "test name"
-		},new Activity()
-		{
-			Date = DateOnly.FromDateTime(DateTime.Today),
-			Description = "test desc",
-			Name = "test name"
-		},new Activity()
-		{
-			Date = DateOnly.FromDateTime(DateTime.Today),
-			Description = "test desc",
-			Name = "test name"
-		},new Activity()
-		{
-			Date = DateOnly.FromDateTime(DateTime.Today),
-			Description = "test desc",
-			Name = "test name"
-		}
-	];
+	[ObservableProperty]
+	ObservableCollection<Activity> _activities = [];
 
-	public ObservableCollection<Activity> SelectedDayActivities = new();
+	[ObservableProperty] DateOnly _selectedDate = DateOnly.FromDateTime(DateTime.Today);
+	[ObservableProperty] IEnumerable<Activity> _selectedDayActivities = [];
+
+	[ObservableProperty] string _activityName = string.Empty;
+	[ObservableProperty] string _description = string.Empty;
+
+	[RelayCommand]
+	void AddNewActivity()
+	{
+		if (string.IsNullOrEmpty(ActivityName))
+			return; //todo add dialog or error info 
+
+		Activities.Add(
+			new()
+			{
+				Date = SelectedDate,
+				Name = Name,
+				Description = Description
+			}
+		);
+	}
 }
