@@ -7,6 +7,7 @@
         Width="1366"
         Height="768"
         Background="{DynamicResource Background}"
+        Classes="custom-titlebar"
         ExtendClientAreaToDecorationsHint="True"
         FontFamily="{DynamicResource FontSans}"
         Foreground="{DynamicResource Foreground}"
@@ -19,14 +20,14 @@
 
 	<Window.Styles>
 		<!--  Hide default title bar  -->
-		<Style Selector="WindowDrawnDecorations /template/ Panel#PART_TitleTextPanel &gt; TextBlock">
+		<Style Selector="Window.custom-titlebar WindowDrawnDecorations /template/ Panel#PART_TitleTextPanel &gt; TextBlock">
 			<Setter Property="IsVisible" Value="False" />
 		</Style>
 		<!--  Hide full screen button (not the maximalize window)  -->
-		<Style Selector="WindowDrawnDecorations /template/ Button#PART_FullScreenButton">
+		<Style Selector="Window.custom-titlebar WindowDrawnDecorations /template/ Button#PART_FullScreenButton">
 			<Setter Property="IsVisible" Value="False" />
 		</Style>
-		<Style Selector="WindowDrawnDecorations /template/ StackPanel#PART_OverlayPanel">
+		<Style Selector="Window.custom-titlebar WindowDrawnDecorations /template/ StackPanel#PART_OverlayPanel">
 			<Setter Property="HorizontalAlignment" Value="Right" />
 			<Setter Property="VerticalAlignment" Value="Center" />
 			<!--  this fixes gap between last button and edge  -->
@@ -35,7 +36,8 @@
 	</Window.Styles>
 
 	<DockPanel>
-		<Panel Height="30"
+		<Panel x:Name="CustomTitleBar"
+		       Height="30"
 		       Background="#0E0E0E"
 		       DockPanel.Dock="Top"
 		       WindowDecorationProperties.ElementRole="TitleBar">

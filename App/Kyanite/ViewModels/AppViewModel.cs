@@ -35,10 +35,13 @@ internal partial class AppViewModel(IServiceProvider serviceProvider) : ViewMode
 
 		var shellProvider = serviceProvider.GetRequiredService<ShellViewModelProvider>();
 
-		desktopLifetime.MainWindow = new MainWindow()
+		var mainWindow = new MainWindow()
 		{
 			DataContext = shellProvider.CreateOrGetShell()
 		};
+		var appSettingsService = serviceProvider.GetRequiredService<IAppSettingsService>();
+		mainWindow.ApplyTitleBarMode(appSettingsService.CurrentAppSettings.UseNativeTitleBar);
+		desktopLifetime.MainWindow = mainWindow;
 		desktopLifetime.MainWindow.Closed += OnWindowClosed;
 		desktopLifetime.MainWindow.Show();
 	}

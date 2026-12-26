@@ -1,3 +1,5 @@
+using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Kyanite.Controls.ModulePicker;
@@ -9,6 +11,7 @@ using Kyanite.Dialogs.AppSettings;
 using Kyanite.Exceptions;
 using Kyanite.Modules;
 using Kyanite.Services;
+using Kyanite.Views;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.ObjectModel;
@@ -84,7 +87,13 @@ internal partial class MainViewModel : ViewModelBase
 		// Kanban
 		appSettings.ShowKanbanDropIndicator = vm.ShowKanbanDropIndicator;
 
+		// Theme
+		appSettings.UseNativeTitleBar = vm.UseNativeTitleBar;
+
 		_appSettingsService.Save();
+
+		if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime { MainWindow: MainWindow mainWindow })
+			mainWindow.ApplyTitleBarMode(appSettings.UseNativeTitleBar);
 	}
 
 	[RelayCommand]

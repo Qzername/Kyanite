@@ -25,6 +25,11 @@ public partial class AppSettingsView : UserControl
 		SelectCategory(GeneralCategory);
 	}
 
+	void ThemeClick(object? sender, RoutedEventArgs e)
+	{
+		SelectCategory(ThemeCategory);
+	}
+
 	void TodoModulesClick(object? sender, RoutedEventArgs e)
 	{
 		SelectCategory(TodoModulesCategory);

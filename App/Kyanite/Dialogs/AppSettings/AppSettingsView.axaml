@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="Kyanite.Dialogs.AppSettings.AppSettingsView"
+<UserControl x:Class="Kyanite.Dialogs.AppSettings.AppSettingsView"
              xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:settings="using:Kyanite.Dialogs.AppSettings"
@@ -13,6 +13,9 @@
 				<Button Classes="ghost stretch"
 				        Click="GeneralClick"
 				        Content="General" />
+				<Button Classes="ghost stretch"
+				        Click="ThemeClick"
+				        Content="Theme" />
 				<Button Classes="ghost stretch"
 				        Click="TodoModulesClick"
 				        Content="Todo Modules" />
@@ -30,6 +33,13 @@
 					           Text="General" />
 					<CheckBox Content="Keep app running in the background after closing the window"
 					          IsChecked="{Binding KeepRunningInBackground}"
+					          IsVisible="{Binding IsDesktop}" />
+
+					<TextBlock x:Name="ThemeCategory"
+					           HorizontalAlignment="Center"
+					           Text="Theme" />
+					<CheckBox Content="Use native title bar"
+					          IsChecked="{Binding UseNativeTitleBar}"
 					          IsVisible="{Binding IsDesktop}" />
 
 					<TextBlock x:Name="TodoModulesCategory"
@@ -53,7 +63,8 @@
 					           HorizontalAlignment="Center"
 					           Text="Kanban" />
 					<CheckBox Content="Show task drop indicator" IsChecked="{Binding ShowKanbanDropIndicator}" />
-					<Border Height="500" />
+
+					<Border Height="800" />
 				</StackPanel>
 			</ScrollViewer>
 		</SplitView.Content>
