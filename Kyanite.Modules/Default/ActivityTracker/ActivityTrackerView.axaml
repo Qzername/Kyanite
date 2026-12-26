@@ -1,0 +1,36 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+
+			 xmlns:at="using:Kyanite.Modules.Default.ActivityTracker"
+
+			 x:Class="Kyanite.Modules.Default.ActivityTracker.ActivityTrackerView">
+	<StackPanel Spacing="10" Margin="10">
+
+		<Border Background="Gray" CornerRadius="6" Padding="10">
+			<StackPanel>
+				<TextBlock Text="Activity Monitor" FontSize="16" FontWeight="SemiBold"/>
+				<at:ActivityMonitorControl
+					Activities="{Binding Activities}"
+					SelectedDayActivities="{Binding SelectedDayActivities}"/>
+			</StackPanel>
+		</Border>
+
+		<Border Background="Gray" CornerRadius="6" Padding="10">
+			<StackPanel>
+				<TextBlock Text="Add new activity" FontSize="16" FontWeight="SemiBold"/>
+				<TextBox Margin="0,5" PlaceholderText="Name"/>		
+				<TextBox Margin="0,0,0,5" PlaceholderText="Description"/>
+				<Button Content="Add" HorizontalAlignment="Stretch"/>
+			</StackPanel>
+		</Border>
+		
+		<Border Background="Gray" CornerRadius="6" Padding="10">
+			<StackPanel>
+				<TextBlock Text="Recent activity" FontSize="16" FontWeight="SemiBold"/>
+			</StackPanel>
+		</Border>
+	</StackPanel>
+</UserControl>
