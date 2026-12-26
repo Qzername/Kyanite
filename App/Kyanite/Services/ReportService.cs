@@ -8,10 +8,10 @@ using System.Text;
 
 namespace Kyanite.Services;
 
-public class ReportService(IDialogService dialogService) : IReportService
+public class ReportService(IDialogService dialogService, string? logFilePath = null) : IReportService
 {
 	static readonly object LogLock = new();
-	static readonly string LogFilePath = Path.Combine(KyanitePaths.KyaniteDataDirectory, "logs", "kyanite.log");
+	readonly string LogFilePath = logFilePath ?? Path.Combine(KyanitePaths.KyaniteDataDirectory, "logs", "kyanite.log");
 
 	public void Log(string message, bool showDialogToUser)
 	{
