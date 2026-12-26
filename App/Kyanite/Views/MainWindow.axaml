@@ -1,4 +1,4 @@
-﻿<Window x:Class="Kyanite.Views.MainWindow"
+<Window x:Class="Kyanite.Views.MainWindow"
         xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -14,6 +14,37 @@
         d:DesignHeight="450"
         d:DesignWidth="800"
         mc:Ignorable="d"
-        x:CompileBindings="False">
-	<views:ShellView />
+        x:CompileBindings="False"
+		
+        ExtendClientAreaToDecorationsHint="True">
+
+	<Window.Styles>
+        <!-- Hide default title bar -->
+        <Style Selector="WindowDrawnDecorations /template/ Panel#PART_TitleTextPanel > TextBlock">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <!-- Hide full screen button (not the maximalize window) -->
+        <Style Selector="WindowDrawnDecorations /template/ Button#PART_FullScreenButton">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="WindowDrawnDecorations /template/ StackPanel#PART_OverlayPanel">
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <!-- this fixes gap between last button and edge-->
+            <Setter Property="Width" Value="138"/>
+        </Style>
+    </Window.Styles>
+
+	<DockPanel>
+        <Panel DockPanel.Dock="Top"
+               Height="30" Background="#0E0E0E"
+               WindowDecorationProperties.ElementRole="TitleBar">
+
+            <TextBlock VerticalAlignment="Center" Padding="7,0" Foreground="#F4F5F6" Text="Kyanite"/>
+        </Panel>
+
+        <Panel>
+		   <views:ShellView />
+	    </Panel>
+    </DockPanel>
 </Window>
