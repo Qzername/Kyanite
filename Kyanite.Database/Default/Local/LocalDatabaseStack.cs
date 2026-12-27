@@ -39,15 +39,7 @@ public class LocalDatabaseStack()
 
 	public override async void OnRemoved()
 	{
-		if (connection is not null)
-		{
-			await connection.CloseAsync();
-			await connection.DisposeAsync();
-			connection = null;
-		}
-
-		SqliteConnection.ClearAllPools();
-
+		await CloseSqlLiteConnection();
 		File.Delete(GetFilePath());
 	}
 
@@ -56,4 +48,16 @@ public class LocalDatabaseStack()
 
 	protected static string GetFilePath()
 		=> Path.Combine(KyaniteDataDirectory, DatabaseFilename);
+
+	protected async Task CloseSqlLiteConnection()
+	{
+		if (connection is not null)
+		{
+			await connection.CloseAsync();
+			await connection.DisposeAsync();
+			connection = null;
+		}
+
+		SqliteConnection.ClearAllPools();
+	}
 }

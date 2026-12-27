@@ -35,6 +35,8 @@ public class GoogleDriveDatabaseStack : LocalDatabaseStack
 
 	public override async Task OnWindowClosing()
 	{
+		await CloseSqlLiteConnection();
+
 		using var client = new HttpClient();
 
 		string tempFilePath = Path.GetTempPath() + "kyanite_database.db";
