@@ -62,5 +62,9 @@
       };
 
       packages.x86_64-linux.default = pkgs.callPackage ./nix/package.nix { };
+
+      overlays.default = final: prev: {
+        kyanite = final.callPackage ./nix/package.nix { };
+      };
     };
 }
