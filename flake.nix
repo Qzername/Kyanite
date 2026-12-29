@@ -12,8 +12,8 @@
     in
     {
       devShells.x86_64-linux.default = pkgs.mkShell {
+        inputsFrom = [ (pkgs.callPackage ./nix/package.nix { }) ];
         packages = with pkgs; [
-          dotnet-sdk_10
           nuget-to-json
           libnotify
 
