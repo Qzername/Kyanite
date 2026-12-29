@@ -1,20 +1,20 @@
 # Contributing
 
-Contributions are welcome from everyone. 
+Contributions are welcome from everyone.
 
 Note that in this project, we focus a lot on code readability. Code must be clear at a glance for human readers, or contain well-written comments.
 
-### Bug Fixes
+## Bug Fixes
 
 If you spot a bug, feel free to open a pull request with a fix. Please make sure your PR clearly explains:
 - Steps to reproduce the issue.
 - A concise summary of how the fix resolves it.
 
-### New Features
+## New Features
 
 Before investing time in building a new feature, please open an issue to discuss it first. This helps ensure the idea aligns with the project's direction and avoids possibly duplicated effort.
 
-### AI-Assisted Contributions
+## AI-Assisted Contributions
 
 AI-assisted code is welcome, provided there is a human in the loop. Fully autonomous AI agent PRs are not accepted - we expect an actual developer to review feedback and engage in code discussions.
 

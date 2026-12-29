@@ -12,7 +12,7 @@
 
 buildDotnetModule (finalAttrs: {
   pname = "kyanite";
-  version = "0.1.0";
+  version = "0.2.0";
 
   src = ../.;
   projectFile = "App/Kyanite.Desktop/Kyanite.Desktop.csproj";
@@ -71,7 +71,7 @@ buildDotnetModule (finalAttrs: {
 
   meta = {
     description = "Simple work management tool";
-    changelog = "https://github.com/Qzername/Kyanite/releases/tag/${finalAttrs.version}v";
+    changelog = "https://github.com/Qzername/Kyanite/releases/tag/v${finalAttrs.version}";
     license = lib.licenses.mit;
     maintainers = with lib.maintainers; [
       justkrysteq
